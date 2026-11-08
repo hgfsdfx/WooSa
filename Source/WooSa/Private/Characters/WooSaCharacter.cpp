@@ -56,6 +56,9 @@ void AWooSaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Jump,ETriggerEvent::Started,this,&ThisClass::Input_Jump);
 	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Jump,ETriggerEvent::Completed,this,&ThisClass::Input_StopJumping);
 	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Jump,ETriggerEvent::Canceled,this,&ThisClass::Input_StopJumping);
+	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Sprint,ETriggerEvent::Started,this,&ThisClass::Input_Sprint);
+	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Sprint,ETriggerEvent::Completed,this,&ThisClass::Input_StopSprint);
+	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Sprint,ETriggerEvent::Canceled,this,&ThisClass::Input_StopSprint);
 }
 
 void AWooSaCharacter::Input_Move(const FInputActionValue& InputActionValue)
@@ -99,7 +102,17 @@ void AWooSaCharacter::Input_Jump(const FInputActionValue& InputActionValue)
 	Jump();
 }
 
-void AWooSaCharacter::Input_StopJumping()
+void AWooSaCharacter::Input_StopJumping(const FInputActionValue& InputActionValue)
 {
 	StopJumping();
+}
+
+void AWooSaCharacter::Input_Sprint(const FInputActionValue& InputActionValue)
+{
+    GetCharacterMovement()->MaxWalkSpeed = 600.f;
+}
+
+void AWooSaCharacter::Input_StopSprint(const FInputActionValue& InputActionValue)
+{
+    GetCharacterMovement()->MaxWalkSpeed = 400.f;
 }
