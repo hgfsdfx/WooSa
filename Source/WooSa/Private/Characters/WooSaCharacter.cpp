@@ -10,6 +10,7 @@
 #include "DataAssets/Input/DataAsset_InputConfig.h"
 #include "Components/Input/WooSaInputComponent.h"
 #include "WooSaGameplayTags.h"
+#include "AbilitySystem/WooSaAbilitySystemComponent.h"
 
 AWooSaCharacter::AWooSaCharacter()
 {
@@ -35,6 +36,16 @@ AWooSaCharacter::AWooSaCharacter()
 	GetCharacterMovement()->BrakingDecelerationWalking = 2000.f;		// 이동 입력을 놓았을 때 감속 설정
 	GetCharacterMovement()->JumpZVelocity = 600.f;						// 점프의 높이를 결정하는 출발 속도
 	GetCharacterMovement()->AirControl = 0.2f;							// 공중에서 방향을 바꾸는 정도
+}
+
+void AWooSaCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+
+	if (WooSaAbilitySystemComponent && WooSaAttributeSet)
+	{	
+		const FString ASCText = FString::Printf(TEXT("Owner Actor: %s, AvatarActor: %s"),*WooSaAbilitySystemComponent->GetOwnerActor()->GetActorLabel(),*WooSaAbilitySystemComponent->GetAvatarActor()->GetActorLabel());
+	}
 }
 
 void AWooSaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

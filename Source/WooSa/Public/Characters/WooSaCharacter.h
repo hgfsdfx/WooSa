@@ -23,6 +23,8 @@ public:
 	AWooSaCharacter();
 
 protected:
+	virtual void PossessedBy(AController* NewController) override;
+
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
 #pragma region Components
