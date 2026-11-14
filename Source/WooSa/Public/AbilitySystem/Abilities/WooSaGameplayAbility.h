@@ -21,10 +21,8 @@ class WOOSA_API UWooSaGameplayAbility : public UGameplayAbility
 	GENERATED_BODY()
 	
 protected:
-	//~ Begin UGameplayAbility Interface.
-	virtual void OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec);
-	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled);
-	//~ End UGameplayAbility Interface
+	virtual void OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec) override;
+	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled) override;
 
 	UPROPERTY(EditDefaultsOnly, Category = "WooSaAbility")
 	EWooSaAbilityActivationPolicy AbilityActivationPolicy = EWooSaAbilityActivationPolicy::OnTriggered;
