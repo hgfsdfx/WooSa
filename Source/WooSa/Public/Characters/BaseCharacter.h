@@ -9,6 +9,7 @@
 
 class UWooSaAbilitySystemComponent;
 class UWooSaAttributeSet;
+class UDataAsset_CharacterInitData;
 
 UCLASS()
 class WOOSA_API ABaseCharacter : public ACharacter, public IAbilitySystemInterface
@@ -28,6 +29,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AbilitySystem")
 	UWooSaAttributeSet* WooSaAttributeSet;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CharacterData")
+	TSoftObjectPtr<UDataAsset_CharacterInitData> CharacterInitData;
 
 public:
 	FORCEINLINE UWooSaAbilitySystemComponent* GetWooSaAbilitySystemComponent() const {return WooSaAbilitySystemComponent;}

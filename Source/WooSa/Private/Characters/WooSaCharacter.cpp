@@ -11,6 +11,7 @@
 #include "Components/Input/WooSaInputComponent.h"
 #include "WooSaGameplayTags.h"
 #include "AbilitySystem/WooSaAbilitySystemComponent.h"
+#include "DataAssets/CharacterInit/DataAsset_CharacterInitData.h"
 
 AWooSaCharacter::AWooSaCharacter()
 {
@@ -42,9 +43,12 @@ void AWooSaCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
 
-	if (WooSaAbilitySystemComponent && WooSaAttributeSet)
-	{	
-		const FString ASCText = FString::Printf(TEXT("Owner Actor: %s, AvatarActor: %s"),*WooSaAbilitySystemComponent->GetOwnerActor()->GetActorLabel(),*WooSaAbilitySystemComponent->GetAvatarActor()->GetActorLabel());
+	if (!CharacterInitData.IsNull())
+	{
+		if (UDataAsset_CharacterInitData* LoadedData = CharacterInitData.LoadSynchronous())
+		{
+			LoadedData->GiveToAbilitySystemComponent(WooSaAbilitySystemComponent);
+		}
 	}
 }
 
