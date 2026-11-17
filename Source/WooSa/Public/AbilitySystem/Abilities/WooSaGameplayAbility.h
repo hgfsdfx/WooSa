@@ -6,6 +6,8 @@
 #include "Abilities/GameplayAbility.h"
 #include "WooSaGameplayAbility.generated.h"
 
+class UPawnCombatComponent;
+
 UENUM(BlueprintType)
 enum class EWooSaAbilityActivationPolicy : uint8
 {
@@ -26,5 +28,8 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "WooSaAbility")
 	EWooSaAbilityActivationPolicy AbilityActivationPolicy = EWooSaAbilityActivationPolicy::OnTriggered;
+
+	UFUNCTION(BlueprintPure, Category = "WooSa|Ability")
+	UPawnCombatComponent* GetPawnCombatComponentFromActorInfo() const;
 
 };

@@ -10,6 +10,7 @@ class USpringArmComponent;
 class UCameraComponent;
 class UDataAsset_InputConfig;
 struct FInputActionValue;
+class UWooSaCombatComponent;
 
 /**
  * 
@@ -35,6 +36,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera", meta = (AllowPrivateAccess = "true"))
 	UCameraComponent* FollowCamera;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat", meta = (AllowPrivateAccess = "true"))
+	UWooSaCombatComponent* WooSaCombatComponent;
+
 #pragma endregion
 
 #pragma region Inputs
@@ -50,4 +54,7 @@ protected:
 	void Input_StopSprint(const FInputActionValue& InputActionValue);
 
 #pragma endregion
+
+public:
+	FORCEINLINE UWooSaCombatComponent* GetWooSaCombatComponent() const { return WooSaCombatComponent; }
 };

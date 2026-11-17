@@ -3,6 +3,7 @@
 
 #include "AbilitySystem/Abilities/WooSaGameplayAbility.h"
 #include "AbilitySystem/WooSaAbilitySystemComponent.h"
+#include "Components/Combat/PawnCombatComponent.h"
 
 void UWooSaGameplayAbility::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec)
 {
@@ -28,4 +29,9 @@ void UWooSaGameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, 
 			ActorInfo->AbilitySystemComponent->ClearAbility(Handle);
 		}
 	}
+}
+
+UPawnCombatComponent* UWooSaGameplayAbility::GetPawnCombatComponentFromActorInfo() const
+{	
+	return GetAvatarActorFromActorInfo()->FindComponentByClass<UPawnCombatComponent>();
 }

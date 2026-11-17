@@ -12,6 +12,7 @@
 #include "WooSaGameplayTags.h"
 #include "AbilitySystem/WooSaAbilitySystemComponent.h"
 #include "DataAssets/CharacterInit/DataAsset_CharacterInitData.h"
+#include "Components/Combat/WooSaCombatComponent.h"
 
 AWooSaCharacter::AWooSaCharacter()
 {
@@ -37,6 +38,8 @@ AWooSaCharacter::AWooSaCharacter()
 	GetCharacterMovement()->BrakingDecelerationWalking = 2000.f;		// 이동 입력을 놓았을 때 감속 설정
 	GetCharacterMovement()->JumpZVelocity = 600.f;						// 점프의 높이를 결정하는 출발 속도
 	GetCharacterMovement()->AirControl = 0.2f;							// 공중에서 방향을 바꾸는 정도
+
+	WooSaCombatComponent = CreateDefaultSubobject<UWooSaCombatComponent>(TEXT("WooSaCombatComponent"));
 }
 
 void AWooSaCharacter::PossessedBy(AController* NewController)

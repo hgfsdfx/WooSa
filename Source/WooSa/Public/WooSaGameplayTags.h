@@ -4,7 +4,7 @@
 
 namespace WooSaGameplayTags
 {
-	/** Input Tags **/
+	/* Input Tags */
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Move);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Look);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Jump);
