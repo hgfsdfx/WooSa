@@ -35,3 +35,8 @@ UPawnCombatComponent* UWooSaGameplayAbility::GetPawnCombatComponentFromActorInfo
 {	
 	return GetAvatarActorFromActorInfo()->FindComponentByClass<UPawnCombatComponent>();
 }
+
+UWooSaAbilitySystemComponent* UWooSaGameplayAbility::GetWooSaAbilitySystemComponentFromActorInfo() const
+{
+	return Cast<UWooSaAbilitySystemComponent>(CurrentActorInfo->AbilitySystemComponent);
+}

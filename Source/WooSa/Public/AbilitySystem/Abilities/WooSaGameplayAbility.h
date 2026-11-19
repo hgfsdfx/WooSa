@@ -7,6 +7,7 @@
 #include "WooSaGameplayAbility.generated.h"
 
 class UPawnCombatComponent;
+class UWooSaAbilitySystemComponent;
 
 UENUM(BlueprintType)
 enum class EWooSaAbilityActivationPolicy : uint8
@@ -31,5 +32,8 @@ protected:
 
 	UFUNCTION(BlueprintPure, Category = "WooSa|Ability")
 	UPawnCombatComponent* GetPawnCombatComponentFromActorInfo() const;
+
+	UFUNCTION(BlueprintPure, Category = "WooSa|Ability")
+	UWooSaAbilitySystemComponent* GetWooSaAbilitySystemComponentFromActorInfo() const;
 
 };
