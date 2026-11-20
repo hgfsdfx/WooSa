@@ -77,6 +77,7 @@ void AWooSaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Sprint,ETriggerEvent::Started,this,&ThisClass::Input_Sprint);
 	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Sprint,ETriggerEvent::Completed,this,&ThisClass::Input_StopSprint);
 	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Sprint,ETriggerEvent::Canceled,this,&ThisClass::Input_StopSprint);
+	WooSaInputComponent->BindAbilityInputAction(InputConfigDataAsset,this,&ThisClass::Input_AbilityInputPressed,&ThisClass::Input_AbilityInputReleased);
 }
 
 void AWooSaCharacter::Input_Move(const FInputActionValue& InputActionValue)
@@ -133,4 +134,14 @@ void AWooSaCharacter::Input_Sprint(const FInputActionValue& InputActionValue)
 void AWooSaCharacter::Input_StopSprint(const FInputActionValue& InputActionValue)
 {
     GetCharacterMovement()->MaxWalkSpeed = 400.f;
+}
+
+void AWooSaCharacter::Input_AbilityInputPressed(FGameplayTag InInputTag)
+{
+	WooSaAbilitySystemComponent->OnAbilityInputPressed(InInputTag);
+}
+
+void AWooSaCharacter::Input_AbilityInputReleased(FGameplayTag InInputTag)
+{
+	WooSaAbilitySystemComponent->OnAbilityInputReleased(InInputTag);
 }
