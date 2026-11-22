@@ -8,6 +8,7 @@
 
 class UWooSaGameplayAbility;
 class UWooSaAbilitySystemComponent;
+class UGameplayEffect;
 
 /**
  * 
@@ -26,6 +27,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "InitData")
 	TArray< TSubclassOf < UWooSaGameplayAbility > > ReactiveAbilities;
+
+	UPROPERTY(EditDefaultsOnly, Category = "InitData")
+	TArray< TSubclassOf < UGameplayEffect > > InitGameplayEffects;
 
 	void GrantAbilities(const TArray< TSubclassOf < UWooSaGameplayAbility > >& InAbilitiesToGive, UWooSaAbilitySystemComponent* InASCToGive,int32 ApplyLevel = 1);
 	

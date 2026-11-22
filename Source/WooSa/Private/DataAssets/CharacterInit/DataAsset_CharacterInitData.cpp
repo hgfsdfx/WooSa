@@ -11,6 +11,22 @@ void UDataAsset_CharacterInitData::GiveToAbilitySystemComponent(UWooSaAbilitySys
 
 	GrantAbilities(ActivateOnGivenAbilities,InASCToGive,ApplyLevel);
 	GrantAbilities(ReactiveAbilities,InASCToGive,ApplyLevel); 
+
+	if (!InitGameplayEffects.IsEmpty())
+	{
+		for (const TSubclassOf < UGameplayEffect >& EffectClass : InitGameplayEffects)
+		{
+			if(!EffectClass) continue;
+
+			UGameplayEffect* EffectCDO = EffectClass->GetDefaultObject<UGameplayEffect>();
+
+			InASCToGive->ApplyGameplayEffectToSelf(
+				EffectCDO,
+				ApplyLevel,
+				InASCToGive->MakeEffectContext()
+			);
+		}
+	}
 }
 
 void UDataAsset_CharacterInitData::GrantAbilities(const TArray<TSubclassOf<UWooSaGameplayAbility>>& InAbilitiesToGive, UWooSaAbilitySystemComponent* InASCToGive, int32 ApplyLevel)
