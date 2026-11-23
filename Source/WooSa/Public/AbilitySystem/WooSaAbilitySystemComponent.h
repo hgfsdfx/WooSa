@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "AbilitySystemComponent.h"
+#include "WooSaTypes/WooSaStructTypes.h"
 #include "WooSaAbilitySystemComponent.generated.h"
 
 /**
@@ -17,4 +18,7 @@ class WOOSA_API UWooSaAbilitySystemComponent : public UAbilitySystemComponent
 public:
 	void OnAbilityInputPressed(const FGameplayTag& InInputTag);
 	void OnAbilityInputReleased(const FGameplayTag& InInputTag);
+
+	UFUNCTION(BlueprintCallable, Category = "WooSa|Ability")
+	void GrantWooSaWeaponAbilities(const TArray<FWooSaAbilitySet>& InDefaultWeaponAbilities, const TArray<FWooSaSkillAbilitySet>& inSkillWeaponAbilities, TArray<FGameplayAbilitySpecHandle>& OutGrantedAbilitySpecHandles);
 };

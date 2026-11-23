@@ -4,22 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "DataAssets/CharacterInit/DataAsset_CharacterInitData.h"
-#include "GameplayTagContainer.h"
+#include "WooSaTypes/WooSaStructTypes.h"
 #include "DataAsset_WooSaInitData.generated.h"
-
-USTRUCT(BlueprintType)
-struct FWooSaAbilitySet
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (Categories = "InputTag"))
-	FGameplayTag InputTag;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
-	TSubclassOf<UWooSaGameplayAbility> AbilityToGrant;
-
-	bool IsValid() const;
-};
 
 /**
  * 
