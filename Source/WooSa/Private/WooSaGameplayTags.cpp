@@ -10,15 +10,18 @@ namespace WooSaGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Skill_BlinkStep, "InputTag.Skill.BlinkStep");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Skill_CloneSummon, "InputTag.Skill.CloneSummon");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Skill_WindBlast, "InputTag.Skill.WindBlast");
+	UE_DEFINE_GAMEPLAY_TAG(InputTag_Skill_RightClike, "InputTag.Skill.RightClike");
 
 	/* Player Tags */
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Skill_BlinkStep, "Player.Ability.Skill.BlinkStep");
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Skill_CloneSummon, "Player.Ability.Skill.CloneSummon");
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Skill_WindBlast, "Player.Ability.Skill.WindBlast");
+	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Skill_RightClike, "Player.Ability.Skill.RightClike");
 
 	UE_DEFINE_GAMEPLAY_TAG(Player_Cooldown_Skill_BlinkSte, "Player.Cooldown.Skill.BlinkStep");
 	UE_DEFINE_GAMEPLAY_TAG(Player_Cooldown_Skill_CloneSummon, "Player.Cooldown.Skill.CloneSummon");
 	UE_DEFINE_GAMEPLAY_TAG(Player_Cooldown_Skill_WindBlast, "Player.Cooldown.Skill.WindBlast");
+	UE_DEFINE_GAMEPLAY_TAG(Player_Cooldown_Skill_RightClike, "Player.Cooldown.Skill.RightClike");
 
 	UE_DEFINE_GAMEPLAY_TAG(Player_Weapon_Staff, "Player.Weapon.Staff");
 }
