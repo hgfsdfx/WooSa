@@ -7,12 +7,15 @@ namespace WooSaGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Look, "InputTag.Look");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Jump, "InputTag.Jump");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Sprint, "InputTag.Sprint");
+	UE_DEFINE_GAMEPLAY_TAG(InputTag_LightAttack, "InputTag.LightAttack");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Skill_BlinkStep, "InputTag.Skill.BlinkStep");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Skill_CloneSummon, "InputTag.Skill.CloneSummon");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Skill_WindBlast, "InputTag.Skill.WindBlast");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Skill_RightClike, "InputTag.Skill.RightClike");
 
 	/* Player Tags */
+	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_LightAttack, "Player.Ability.LightAttack");
+
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Skill_BlinkStep, "Player.Ability.Skill.BlinkStep");
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Skill_CloneSummon, "Player.Ability.Skill.CloneSummon");
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Skill_WindBlast, "Player.Ability.Skill.WindBlast");
