@@ -118,6 +118,11 @@ void AWooSaCharacter::Input_Look(const FInputActionValue& InputActionValue)
 
 void AWooSaCharacter::Input_Jump(const FInputActionValue& InputActionValue)
 {
+    if (Controller && Controller->IsMoveInputIgnored())
+    {
+        return;
+    }
+
 	Jump();
 }
 
