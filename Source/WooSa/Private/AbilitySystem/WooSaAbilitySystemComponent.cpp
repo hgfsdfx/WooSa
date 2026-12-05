@@ -14,7 +14,7 @@ void UWooSaAbilitySystemComponent::OnAbilityInputPressed(const FGameplayTag& InI
 
 	for (const FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities())
 	{
-		if(!AbilitySpec.DynamicAbilityTags.HasTagExact(InInputTag)) continue;
+		if(!AbilitySpec.GetDynamicSpecSourceTags().HasTagExact(InInputTag)) continue;
 
 		TryActivateAbility(AbilitySpec.Handle);
 	}
