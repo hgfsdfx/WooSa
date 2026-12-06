@@ -7,6 +7,7 @@
 #include "EnemyCharacter.generated.h"
 
 class UEnemyCombatComponent;
+struct FStreamableHandle;
 
 /**
  * 
@@ -19,9 +20,23 @@ class WOOSA_API AEnemyCharacter : public ABaseCharacter
 public:
 	AEnemyCharacter();
 
+	UFUNCTION(BlueprintPure, Category = "WooSa|AI")
+	bool IsEnemyDataReady() const;
+
 protected:
+	virtual void PossessedBy(AController* NewController) override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
 	UEnemyCombatComponent* EnemyCombatComponent;
+
+private:
+	enum class EInitState : uint8 { NotStarted, Loading, Ready };
+	EInitState InitState = EInitState::NotStarted;
+	TSharedPtr<FStreamableHandle> InitDataLoadHandle;
+
+	void InitEnemyData();
+	void OnEnemyInitDataLoaded();
 
 public:
 	FORCEINLINE UEnemyCombatComponent* GetEnemyCombatComponent() const { return EnemyCombatComponent;}

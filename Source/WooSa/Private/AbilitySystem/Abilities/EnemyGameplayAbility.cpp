@@ -5,16 +5,12 @@
 #include "Characters/EnemyCharacter.h"
 
 AEnemyCharacter* UEnemyGameplayAbility::GetEnemyCharacterFromActorInfo()
-{   
-	if (!CachedEnemyCharacter.IsValid())
-	{
-		CachedEnemyCharacter = Cast<AEnemyCharacter>(CurrentActorInfo->AvatarActor);
-	}
-
-    return CachedEnemyCharacter.IsValid()? CachedEnemyCharacter.Get() : nullptr;
+{
+	return CurrentActorInfo ? Cast<AEnemyCharacter>(CurrentActorInfo->AvatarActor.Get()) : nullptr;
 }
 
 UEnemyCombatComponent* UEnemyGameplayAbility::GetEnemyCombatComponentFromActorInfo()
 {
-    return GetEnemyCharacterFromActorInfo()->GetEnemyCombatComponent();
+	AEnemyCharacter* Enemy = GetEnemyCharacterFromActorInfo();
+	return IsValid(Enemy) ? Enemy->GetEnemyCombatComponent() : nullptr;
 }

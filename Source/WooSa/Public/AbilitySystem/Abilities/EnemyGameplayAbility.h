@@ -24,6 +24,4 @@ public:
 	UFUNCTION(BlueprintPure, Category = "WooSa|Ability")
 	UEnemyCombatComponent* GetEnemyCombatComponentFromActorInfo();
 
-private:
-	TWeakObjectPtr<AEnemyCharacter> CachedEnemyCharacter;
 };
