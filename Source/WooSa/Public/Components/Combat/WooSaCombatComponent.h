@@ -22,4 +22,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "WooSa|Combat")
 	AWooSaWeapon* GetWooSaCurrentEquippedWeapon() const;
+
+protected:
+    virtual void OnHitTargetActor(AActor* HitActor) override;
 };

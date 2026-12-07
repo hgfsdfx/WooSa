@@ -28,7 +28,15 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Warrior|Combat")
 	AWeaponBase* GetCharacterCarriedWeaponByTag(FGameplayTag InWeaponTagToGet) const;
+
+	UFUNCTION(BlueprintCallable, Category = "WooSa|Combat")
+    void ToggleWeaponCollision(bool bEnable);
 	
 private:
     TMap<FGameplayTag, AWeaponBase*> CharacterCarriedWaeponMap;
+
+protected:
+    virtual void OnHitTargetActor(AActor* HitActor);
+
+    TSet<TWeakObjectPtr<AActor>> HitActorsThisWindow;
 };

@@ -27,4 +27,7 @@ namespace WooSaGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(Player_Cooldown_Skill_RightClike, "Player.Cooldown.Skill.RightClike");
 
 	UE_DEFINE_GAMEPLAY_TAG(Player_Weapon_Staff, "Player.Weapon.Staff");
+
+	/* Shared Tags */
+	UE_DEFINE_GAMEPLAY_TAG(Shared_Event_MeleeHit, "Shared.Event.MeleeHit");
 }

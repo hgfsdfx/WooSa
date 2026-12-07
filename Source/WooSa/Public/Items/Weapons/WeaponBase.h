@@ -6,6 +6,8 @@
 #include "GameFramework/Actor.h"
 #include "WeaponBase.generated.h"
 
+DECLARE_DELEGATE_OneParam(FOnWeaponHitTarget, AActor*);
+
 class UBoxComponent;
 
 UCLASS()
@@ -25,4 +27,9 @@ protected:
 
 public:
 	FORCEINLINE UBoxComponent* GetWeaponCollisionBox() const {return WeaponCollisionBox;} 
+	FOnWeaponHitTarget OnWeaponHitTarget;
+
+private:
+    UFUNCTION()
+	void OnWeaponBoxBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 };
