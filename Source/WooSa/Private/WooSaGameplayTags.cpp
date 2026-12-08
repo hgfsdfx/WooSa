@@ -30,4 +30,7 @@ namespace WooSaGameplayTags
 
 	/* Shared Tags */
 	UE_DEFINE_GAMEPLAY_TAG(Shared_Event_MeleeHit, "Shared.Event.MeleeHit");
+
+	/* SetByCaller Tags */
+	UE_DEFINE_GAMEPLAY_TAG(SetByCaller_AdditionalDamage, "SetByCaller.AdditionalDamage");
 }

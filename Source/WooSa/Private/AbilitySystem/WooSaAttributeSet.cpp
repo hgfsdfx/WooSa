@@ -2,6 +2,7 @@
 
 
 #include "AbilitySystem/WooSaAttributeSet.h"
+#include "GameplayEffectExtension.h"
 
 UWooSaAttributeSet::UWooSaAttributeSet()
 {
@@ -13,4 +14,26 @@ UWooSaAttributeSet::UWooSaAttributeSet()
 	InitMaxPotion(1.f);
 	InitAttackPower(1.f);
 	InitDefensePower(1.f);
+	InitDamageTaken(0.f);
+}
+
+void UWooSaAttributeSet::PostGameplayEffectExecute(
+    const FGameplayEffectModCallbackData& Data)
+{
+    Super::PostGameplayEffectExecute(Data);
+
+    if (Data.EvaluatedData.Attribute != GetDamageTakenAttribute())
+    {
+        return;
+    }
+
+    const float Damage = GetDamageTaken();
+    SetDamageTaken(0.f);
+
+    if (Damage > 0.f)
+    {
+        const float NewHealth = FMath::Clamp(GetCurrentHealth() - Damage,0.f,GetMaxHealth());
+
+        SetCurrentHealth(NewHealth);
+    }
 }

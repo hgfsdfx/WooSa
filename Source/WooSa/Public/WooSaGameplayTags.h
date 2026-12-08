@@ -32,4 +32,7 @@ namespace WooSaGameplayTags
 
 	/* Shared Tags */
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Event_MeleeHit);
+
+	/* SetByCaller Tags */
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(SetByCaller_AdditionalDamage);
 }
