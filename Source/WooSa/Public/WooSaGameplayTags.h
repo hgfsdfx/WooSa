@@ -30,6 +30,11 @@ namespace WooSaGameplayTags
 
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Weapon_Staff);
 
+	/* Enemy tags */
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Enemy_Ability_Attack);
+
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Enemy_Status_Attacking);
+
 	/* Shared Tags */
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Event_MeleeHit);
 
