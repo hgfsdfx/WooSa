@@ -16,7 +16,8 @@ public class WooSa : ModuleRules
 			"EnhancedInput",
 			"GameplayTags",
 			"GameplayTasks",
-			"GameplayAbilities" });
+			"GameplayAbilities",
+			"UMG" });
 
 		PrivateDependencyModuleNames.AddRange(new string[] { "NavigationSystem" });
 
