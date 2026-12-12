@@ -7,6 +7,9 @@
 #include "AbilitySystemComponent.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "Components/Combat/WooSaCombatComponent.h"
+#include "GameplayEffect.h"
+#include "Items/Weapons/WooSaWeapon.h"
 
 void UWooSaHUDWidget::NativeConstruct()
 {
@@ -29,6 +32,41 @@ void UWooSaHUDWidget::NativeDestruct()
 
     UnbindAttributes();
     Super::NativeDestruct();
+}
+
+AWooSaWeapon* UWooSaHUDWidget::GetHUDWeapon() const
+{
+    const APawn* PlayerPawn = GetOwningPlayerPawn();
+    if (!PlayerPawn)
+    {
+        return nullptr;
+    }
+
+    const UWooSaCombatComponent* CombatComponent = PlayerPawn->FindComponentByClass<UWooSaCombatComponent>();
+
+    return CombatComponent ? CombatComponent->GetWooSaCurrentEquippedWeapon() : nullptr;
+}
+
+float UWooSaHUDWidget::GetSkillCooldownRemaining(FGameplayTag CooldownTag) const
+{
+    const UAbilitySystemComponent* ASC = BoundASC.Get();
+    if (!ASC || !CooldownTag.IsValid())
+    {
+        return 0.f;
+    }
+
+    FGameplayTagContainer CooldownTags;
+    CooldownTags.AddTag(CooldownTag);
+
+    const FGameplayEffectQuery Query = FGameplayEffectQuery::MakeQuery_MatchAnyOwningTags(CooldownTags);
+
+    float LongestRemaining = 0.f;
+    for (const float Remaining : ASC->GetActiveEffectsTimeRemaining(Query))
+    {
+        LongestRemaining = FMath::Max(LongestRemaining, Remaining);
+    }
+
+    return LongestRemaining;
 }
 
 void UWooSaHUDWidget::HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn)

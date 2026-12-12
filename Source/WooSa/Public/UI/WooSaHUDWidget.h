@@ -4,10 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "GameplayTagContainer.h"
 #include "WooSaHUDWidget.generated.h"
 
 class APawn;
 class UAbilitySystemComponent;
+class AWooSaWeapon;
 struct FOnAttributeChangeData;
 
 UCLASS()
@@ -24,6 +26,12 @@ protected:
 
     UFUNCTION(BlueprintImplementableEvent, Category = "WooSa|HUD")
     void UpdateTalismans(int32 CurrentTalismans);
+
+    UFUNCTION(BlueprintPure, Category = "WooSa|HUD")
+    AWooSaWeapon* GetHUDWeapon() const;
+
+    UFUNCTION(BlueprintPure, Category = "WooSa|HUD")
+    float GetSkillCooldownRemaining(FGameplayTag CooldownTag) const;
 
 private:
     UFUNCTION()
