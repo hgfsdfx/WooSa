@@ -5,6 +5,7 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "Characters/WooSaCharacter.h"
 #include "WooSaGameplayTags.h"
+#include "AbilitySystemComponent.h"
 
 void UEnemyCombatComponent::OnHitTargetActor(AActor* HitActor)
 {
@@ -21,6 +22,13 @@ void UEnemyCombatComponent::OnHitTargetActor(AActor* HitActor)
     }
 
     HitActorsThisWindow.Add(TargetKey);
+
+    // 무적 중에 닿은 이번 휘두르기는 회피한 것으로 처리한다.
+    const UAbilitySystemComponent* TargetASC = Player->GetAbilitySystemComponent();
+    if (TargetASC && TargetASC->HasMatchingGameplayTag(WooSaGameplayTags::Shared_Status_Invincible))
+    {
+        return;
+    }
 
     AActor* Attacker = GetOwner();
 
