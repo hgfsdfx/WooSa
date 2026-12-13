@@ -10,6 +10,7 @@ namespace WooSaGameplayTags
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Jump);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Sprint);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_LightAttack);
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Dash);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Skill_BlinkStep);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Skill_CloneSummon);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Skill_WindBlast);
@@ -17,6 +18,7 @@ namespace WooSaGameplayTags
 
 	/* Player Tags */
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_LightAttack);
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_Dash);
 
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_Skill_BlinkStep);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_Skill_CloneSummon);
@@ -37,6 +39,8 @@ namespace WooSaGameplayTags
 
 	/* Shared Tags */
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Event_MeleeHit);
+
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Status_Invincible);
 
 	/* SetByCaller Tags */
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(SetByCaller_AdditionalDamage);

@@ -8,13 +8,15 @@ namespace WooSaGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Jump, "InputTag.Jump");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Sprint, "InputTag.Sprint");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_LightAttack, "InputTag.LightAttack");
+	UE_DEFINE_GAMEPLAY_TAG(InputTag_Dash, "InputTag.Dash");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Skill_BlinkStep, "InputTag.Skill.BlinkStep");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Skill_CloneSummon, "InputTag.Skill.CloneSummon");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Skill_WindBlast, "InputTag.Skill.WindBlast");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Skill_RightClike, "InputTag.Skill.RightClike");
-
+	
 	/* Player Tags */
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_LightAttack, "Player.Ability.LightAttack");
+	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Dash, "Player.Ability.Dash");
 
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Skill_BlinkStep, "Player.Ability.Skill.BlinkStep");
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Skill_CloneSummon, "Player.Ability.Skill.CloneSummon");
@@ -35,6 +37,8 @@ namespace WooSaGameplayTags
 
 	/* Shared Tags */
 	UE_DEFINE_GAMEPLAY_TAG(Shared_Event_MeleeHit, "Shared.Event.MeleeHit");
+
+	UE_DEFINE_GAMEPLAY_TAG(Shared_Status_Invincible, "Shared.Status.Invincible");
 
 	/* SetByCaller Tags */
 	UE_DEFINE_GAMEPLAY_TAG(SetByCaller_AdditionalDamage, "SetByCaller.AdditionalDamage");
