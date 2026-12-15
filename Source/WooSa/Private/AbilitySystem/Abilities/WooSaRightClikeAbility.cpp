@@ -6,6 +6,9 @@
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "AbilitySystemComponent.h"
+#include "AbilitySystem/WooSaAttributeSet.h"
+#include "WooSaGameplayTags.h"
 
 ABaseCharacter* UWooSaRightClikeAbility::TrySpawnScarecrowInFront()
 {
@@ -100,11 +103,25 @@ ABaseCharacter* UWooSaRightClikeAbility::TrySpawnScarecrowInFront()
     FActorSpawnParameters SpawnParams;
     SpawnParams.Owner = Player;
     SpawnParams.Instigator = Player;
-    SpawnParams.SpawnCollisionHandlingOverride =
-        ESpawnActorCollisionHandlingMethod::DontSpawnIfColliding;
+    SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::DontSpawnIfColliding;
 
-    return World->SpawnActor<ABaseCharacter>(
-        ScarecrowClass, SpawnLocation, SpawnRotation, SpawnParams);
+    ABaseCharacter* Scarecrow = World->SpawnActor<ABaseCharacter>(ScarecrowClass,SpawnLocation,SpawnRotation,SpawnParams);
+
+    if (!IsValid(Scarecrow))
+    {
+        return nullptr;
+    }
+
+    UAbilitySystemComponent* ScarecrowASC = Scarecrow->GetAbilitySystemComponent();
+
+    if (ScarecrowASC)
+    {
+        ScarecrowASC->SetNumericAttributeBase(UWooSaAttributeSet::GetMaxHealthAttribute(), 1.f);
+        ScarecrowASC->SetNumericAttributeBase(UWooSaAttributeSet::GetCurrentHealthAttribute(), 1.f);
+        ScarecrowASC->SetNumericAttributeBase(UWooSaAttributeSet::GetDefensePowerAttribute(), 1.f);
+    }
+
+    return Scarecrow;
 }
 
 bool UWooSaRightClikeAbility::TryRecallToScarecrow(ABaseCharacter* Scarecrow)

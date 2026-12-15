@@ -30,15 +30,22 @@ namespace WooSaGameplayTags
 
 	UE_DEFINE_GAMEPLAY_TAG(Player_Weapon_Staff, "Player.Weapon.Staff");
 
+	UE_DEFINE_GAMEPLAY_TAG(Player_Summon, "Player.Summon");
+	UE_DEFINE_GAMEPLAY_TAG(Player_Summon_Clone, "Player.Summon.Clone");
+	UE_DEFINE_GAMEPLAY_TAG(Player_Summon_Scarecrow, "Player.Summon.Scarecrow");
+
 	/* Enemy tags */
 	UE_DEFINE_GAMEPLAY_TAG(Enemy_Ability_Attack, "Enemy.Ability.Attack");
 
 	UE_DEFINE_GAMEPLAY_TAG(Enemy_Status_Attacking, "Enemy.Status.Attacking");
 
 	/* Shared Tags */
+	UE_DEFINE_GAMEPLAY_TAG(Shared_Ability_Death, "Shared.Ability.Death");
+
 	UE_DEFINE_GAMEPLAY_TAG(Shared_Event_MeleeHit, "Shared.Event.MeleeHit");
 
 	UE_DEFINE_GAMEPLAY_TAG(Shared_Status_Invincible, "Shared.Status.Invincible");
+	UE_DEFINE_GAMEPLAY_TAG(Shared_Status_Dead, "Shared.Status.Dead");
 
 	/* SetByCaller Tags */
 	UE_DEFINE_GAMEPLAY_TAG(SetByCaller_AdditionalDamage, "SetByCaller.AdditionalDamage");

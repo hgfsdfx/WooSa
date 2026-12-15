@@ -32,15 +32,22 @@ namespace WooSaGameplayTags
 
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Weapon_Staff);
 
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Summon);
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Summon_Clone);
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Summon_Scarecrow);
+
 	/* Enemy tags */
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Enemy_Ability_Attack);
 
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Enemy_Status_Attacking);
 
 	/* Shared Tags */
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Ability_Death);
+
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Event_MeleeHit);
 
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Status_Invincible);
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Status_Dead);
 
 	/* SetByCaller Tags */
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(SetByCaller_AdditionalDamage);

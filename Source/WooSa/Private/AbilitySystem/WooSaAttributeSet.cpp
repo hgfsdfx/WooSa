@@ -3,6 +3,9 @@
 
 #include "AbilitySystem/WooSaAttributeSet.h"
 #include "GameplayEffectExtension.h"
+#include "WooSaGameplayTags.h"
+#include "AbilitySystemComponent.h"
+#include "GameFramework/Actor.h"
 
 UWooSaAttributeSet::UWooSaAttributeSet()
 {
@@ -17,23 +20,45 @@ UWooSaAttributeSet::UWooSaAttributeSet()
 	InitDamageTaken(0.f);
 }
 
-void UWooSaAttributeSet::PostGameplayEffectExecute(
-    const FGameplayEffectModCallbackData& Data)
+void UWooSaAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data)
 {
     Super::PostGameplayEffectExecute(Data);
 
-    if (Data.EvaluatedData.Attribute != GetDamageTakenAttribute())
+    if (Data.EvaluatedData.Attribute == GetDamageTakenAttribute())
+    {
+        const float Damage = GetDamageTaken();
+
+        // 다음 데미지 계산을 위해 초기화
+        SetDamageTaken(0.f);
+        if (Damage <= 0.f)
+        {
+            return;
+        }
+
+        const float NewHealth = FMath::Clamp(GetCurrentHealth() - Damage,0.f,GetMaxHealth());
+
+        SetCurrentHealth(NewHealth);
+    }
+    
+    // Gameplay Effect로 체력을 직접 변경한 경우
+    else if (Data.EvaluatedData.Attribute == GetCurrentHealthAttribute())
+    {
+        SetCurrentHealth(FMath::Clamp(GetCurrentHealth(), 0.f, GetMaxHealth()));
+    }
+    else
     {
         return;
     }
 
-    const float Damage = GetDamageTaken();
-    SetDamageTaken(0.f);
-
-    if (Damage > 0.f)
+    // 체력이 남아 있으면 종료
+    if (GetCurrentHealth() > 0.f)
     {
-        const float NewHealth = FMath::Clamp(GetCurrentHealth() - Damage,0.f,GetMaxHealth());
+        return;
+    }
 
-        SetCurrentHealth(NewHealth);
+    // 사망 태그 중복 부여 방지
+    if (!Data.Target.HasMatchingGameplayTag(WooSaGameplayTags::Shared_Status_Dead))
+    {
+        Data.Target.AddLooseGameplayTag(WooSaGameplayTags::Shared_Status_Dead);
     }
 }

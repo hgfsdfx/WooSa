@@ -7,6 +7,8 @@
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
 #include "NavigationSystem.h"
+#include "AbilitySystemComponent.h"
+#include "WooSaGameplayTags.h"
 
 TArray<ABaseCharacter*> UWooSaCloneSummonAbility::SpawnClones(TSubclassOf<ABaseCharacter> CloneClass,int32 NumToSpawn,float SpawnRadius)
 {
@@ -64,15 +66,18 @@ TArray<ABaseCharacter*> UWooSaCloneSummonAbility::SpawnClones(TSubclassOf<ABaseC
             continue;
         }
 
-        const FVector SpawnLocation =
-            FloorHit.ImpactPoint + FVector(0.f, 0.f, CapsuleHalfHeight + 2.f);
+        const FVector SpawnLocation = FloorHit.ImpactPoint + FVector(0.f, 0.f, CapsuleHalfHeight + 2.f);
 
-        ABaseCharacter* Clone = World->SpawnActor<ABaseCharacter>(
-            CloneClass, SpawnLocation, SpawnRotation, SpawnParams);
+        ABaseCharacter* Clone = World->SpawnActor<ABaseCharacter>(CloneClass, SpawnLocation, SpawnRotation, SpawnParams);
 
         if (IsValid(Clone))
         {
-            SpawnedClones.Add(Clone);
+            UAbilitySystemComponent* CloneASC = Clone->GetAbilitySystemComponent();
+
+            if (CloneASC)
+            {
+                CloneASC->AddLooseGameplayTag(WooSaGameplayTags::Player_Summon_Clone);
+            }
         }
     }
 
