@@ -19,11 +19,12 @@ namespace WooSaGameplayTags
 	/* Player Tags */
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_LightAttack);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_Dash);
-
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_Skill_BlinkStep);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_Skill_CloneSummon);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_Skill_WindBlast);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_Skill_RightClike);
+
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Status_PerfectDodge);
 
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Cooldown_Skill_BlinkSte);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Cooldown_Skill_CloneSummon);
@@ -40,6 +41,7 @@ namespace WooSaGameplayTags
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Enemy_Ability_Attack);
 
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Enemy_Status_Attacking);
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Enemy_Status_Deceived);
 
 	/* Shared Tags */
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Shared_Ability_Death);

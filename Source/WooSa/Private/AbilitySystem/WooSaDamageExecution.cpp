@@ -31,7 +31,13 @@ void UWooSaDamageExecution::Execute_Implementation(const FGameplayEffectCustomEx
     const float AdditionalDamage = Spec.GetSetByCallerMagnitude(WooSaGameplayTags::SetByCaller_AdditionalDamage, false, 1.f);
 
     const float EffectiveDefense = DefensePower;
-    const float FinalDamage = BaseAttackPower * AdditionalDamage / EffectiveDefense;
+    float FinalDamage = BaseAttackPower * AdditionalDamage / EffectiveDefense;
+
+    // 피격 대상이 기만 상태일 경우 받는 피해량 10% 증가
+    if (EvalParams.TargetTags && EvalParams.TargetTags->HasTag(WooSaGameplayTags::Enemy_Status_Deceived))
+    {
+        FinalDamage *= 1.1f;
+    }
 
     if (FinalDamage > 0.f)
     {

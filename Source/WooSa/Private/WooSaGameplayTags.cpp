@@ -17,11 +17,12 @@ namespace WooSaGameplayTags
 	/* Player Tags */
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_LightAttack, "Player.Ability.LightAttack");
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Dash, "Player.Ability.Dash");
-
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Skill_BlinkStep, "Player.Ability.Skill.BlinkStep");
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Skill_CloneSummon, "Player.Ability.Skill.CloneSummon");
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Skill_WindBlast, "Player.Ability.Skill.WindBlast");
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_Skill_RightClike, "Player.Ability.Skill.RightClike");
+
+	UE_DEFINE_GAMEPLAY_TAG(Player_Status_PerfectDodge, "Player.Status.PerfectDodge");
 
 	UE_DEFINE_GAMEPLAY_TAG(Player_Cooldown_Skill_BlinkSte, "Player.Cooldown.Skill.BlinkStep");
 	UE_DEFINE_GAMEPLAY_TAG(Player_Cooldown_Skill_CloneSummon, "Player.Cooldown.Skill.CloneSummon");
@@ -38,6 +39,7 @@ namespace WooSaGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(Enemy_Ability_Attack, "Enemy.Ability.Attack");
 
 	UE_DEFINE_GAMEPLAY_TAG(Enemy_Status_Attacking, "Enemy.Status.Attacking");
+	UE_DEFINE_GAMEPLAY_TAG(Enemy_Status_Deceived, "Enemy.Status.Deceived");
 
 	/* Shared Tags */
 	UE_DEFINE_GAMEPLAY_TAG(Shared_Ability_Death, "Shared.Ability.Death");
