@@ -39,6 +39,6 @@ private:
 	void OnEnemyInitDataLoaded();
 
 public:
+	UFUNCTION(BlueprintPure, Category = "WooSa|Combat")
 	FORCEINLINE UEnemyCombatComponent* GetEnemyCombatComponent() const { return EnemyCombatComponent;}
-
 };
