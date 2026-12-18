@@ -50,8 +50,7 @@ TArray<ABaseCharacter*> UWooSaCloneSummonAbility::SpawnClones(TSubclassOf<ABaseC
     for (int32 Attempt = 0; Attempt < MaxAttempts && SpawnedClones.Num() < NumToSpawn; ++Attempt)
     {
         FNavLocation Candidate;
-        if (!NavSystem->GetRandomReachablePointInRadius(
-            NavOrigin.Location, SpawnRadius, Candidate))
+        if (!NavSystem->GetRandomReachablePointInRadius(NavOrigin.Location, SpawnRadius, Candidate))
         {
             continue;
         }
@@ -72,12 +71,7 @@ TArray<ABaseCharacter*> UWooSaCloneSummonAbility::SpawnClones(TSubclassOf<ABaseC
 
         if (IsValid(Clone))
         {
-            UAbilitySystemComponent* CloneASC = Clone->GetAbilitySystemComponent();
-
-            if (CloneASC)
-            {
-                CloneASC->AddLooseGameplayTag(WooSaGameplayTags::Player_Summon_Clone);
-            }
+            SpawnedClones.Add(Clone);
         }
     }
 
