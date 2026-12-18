@@ -34,6 +34,8 @@ void UEnemyCombatComponent::AddDeception(float Amount)
 
     // 기만 게이지 증가
     CurrentDeception = FMath::Clamp(CurrentDeception + Amount, 0.f, MaxDeception);
+    // UI 갱신 알림
+    OnDeceptionChanged.Broadcast(CurrentDeception,MaxDeception);
 
     // 테스트용 로그
     UE_LOG(LogTemp, Log,TEXT("%s Deception: %.1f / %.1f"),
@@ -126,6 +128,7 @@ void UEnemyCombatComponent::ResetDeception()
 {
     CurrentDeception = 0.f;
 
+    OnDeceptionChanged.Broadcast(CurrentDeception, MaxDeception);
     UAbilitySystemComponent* EnemyASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetOwner());
 
     if (EnemyASC)

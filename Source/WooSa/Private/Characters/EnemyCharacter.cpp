@@ -6,6 +6,11 @@
 #include "Components/Combat/EnemyCombatComponent.h"
 #include "Engine/AssetManager.h"
 #include "DataAssets/CharacterInit/DataAsset_CharacterInitData.h"
+#include "Components/WidgetComponent.h"
+#include "UI/EnemyStatusWidget.h"
+#include "AbilitySystem/WooSaAbilitySystemComponent.h"
+#include "AbilitySystem/WooSaAttributeSet.h"
+#include "TimerManager.h"
 
 AEnemyCharacter::AEnemyCharacter()
 {
@@ -22,6 +27,14 @@ AEnemyCharacter::AEnemyCharacter()
 	GetCharacterMovement()->BrakingDecelerationWalking = 1000.f;
 
 	EnemyCombatComponent = CreateDefaultSubobject<UEnemyCombatComponent>("EnemyCombatComponent");
+	EnemyStatusWidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("EnemyStatusWidgetComponent"));
+	EnemyStatusWidgetComponent->SetupAttachment(GetRootComponent());
+	EnemyStatusWidgetComponent->SetRelativeLocation(FVector(0.f, 0.f, 120.f));
+	EnemyStatusWidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
+	EnemyStatusWidgetComponent->SetDrawSize(FVector2D(220.f, 40.f));
+	EnemyStatusWidgetComponent->SetPivot(FVector2D(0.5f, 0.5f));
+	EnemyStatusWidgetComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	EnemyStatusWidgetComponent->SetVisibility(false);
 }
 
 void AEnemyCharacter::PossessedBy(AController* NewController)
@@ -29,6 +42,59 @@ void AEnemyCharacter::PossessedBy(AController* NewController)
 	Super::PossessedBy(NewController);
 
 	InitEnemyData();
+}
+
+void AEnemyCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	GetWorldTimerManager().ClearTimer(StatusWidgetTimerHandle);
+
+	if (WooSaAbilitySystemComponent)
+    {
+        WooSaAbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(UWooSaAttributeSet::GetCurrentHealthAttribute()).RemoveAll(this);
+        WooSaAbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(UWooSaAttributeSet::GetMaxHealthAttribute()).RemoveAll(this);
+    }
+
+    if (EnemyCombatComponent)
+    {
+        EnemyCombatComponent->OnDeceptionChanged.RemoveAll(this);
+    }
+
+	if (InitDataLoadHandle.IsValid())
+	{
+		InitDataLoadHandle->CancelHandle();
+		InitDataLoadHandle.Reset();
+		InitState = EInitState::NotStarted;
+	}
+
+	Super::EndPlay(EndPlayReason);
+}
+
+void AEnemyCharacter::BeginPlay()
+{
+    Super::BeginPlay();
+
+    EnemyStatusWidgetComponent->InitWidget();
+
+    EnemyStatusWidget = Cast<UEnemyStatusWidget>(EnemyStatusWidgetComponent->GetUserWidgetObject());
+
+    if (!EnemyStatusWidget)
+    {
+        return;
+    }
+
+    // 현재 체력 변경 감지
+    WooSaAbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(UWooSaAttributeSet::GetCurrentHealthAttribute()).AddUObject(this, &AEnemyCharacter::HandleHealthChanged);
+
+    // 최대 체력 변경 감지
+    WooSaAbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(UWooSaAttributeSet::GetMaxHealthAttribute()).AddUObject(this, &AEnemyCharacter::HandleMaxHealthChanged);
+
+    // 기만 게이지 변경 감지
+    EnemyCombatComponent->OnDeceptionChanged.AddUObject(this, &AEnemyCharacter::HandleDeceptionChanged);
+
+    // 초기 수치 반영
+    RefreshHealthBar();
+    HandleDeceptionChanged(EnemyCombatComponent->GetCurrentDeception(), EnemyCombatComponent->GetMaxDeception());
+    HideStatusWidget();
 }
 
 void AEnemyCharacter::InitEnemyData()
@@ -77,13 +143,72 @@ bool AEnemyCharacter::IsEnemyDataReady() const
 	return InitState == EInitState::Ready;
 }
 
-void AEnemyCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+void AEnemyCharacter::HandleHealthChanged(const FOnAttributeChangeData& Data)
 {
-	if (InitDataLoadHandle.IsValid())
-	{
-		InitDataLoadHandle->CancelHandle();
-		InitDataLoadHandle.Reset();
-		InitState = EInitState::NotStarted;
-	}
-	Super::EndPlay(EndPlayReason);
+    RefreshHealthBar();
+
+    if (Data.NewValue <= 0.f)
+    {
+        GetWorldTimerManager().ClearTimer(StatusWidgetTimerHandle);
+
+        HideStatusWidget();
+        return;
+    }
+
+    if (!IsEnemyDataReady())
+    {
+        return;
+    }
+
+    if (Data.NewValue < Data.OldValue)
+    {
+        ShowStatusWidget();
+    }
+}
+
+void AEnemyCharacter::HandleMaxHealthChanged(const FOnAttributeChangeData& Data)
+{
+    RefreshHealthBar();
+}
+
+void AEnemyCharacter::HandleDeceptionChanged(float CurrentDeception,float MaxDeception)
+{
+    if (!EnemyStatusWidget)
+    {
+        return;
+    }
+
+    EnemyStatusWidget->UpdateDeception(CurrentDeception, MaxDeception);
+
+	if (CurrentDeception > 0.f && IsEnemyDataReady() && WooSaAttributeSet->GetCurrentHealth() > 0.f)
+    {
+        ShowStatusWidget();
+    }
+}
+
+void AEnemyCharacter::RefreshHealthBar()
+{
+    if (!EnemyStatusWidget || !WooSaAttributeSet)
+    {
+        return;
+    }
+
+    EnemyStatusWidget->UpdateHealth(WooSaAttributeSet->GetCurrentHealth(), WooSaAttributeSet->GetMaxHealth());
+}
+
+void AEnemyCharacter::ShowStatusWidget()
+{
+    if (!EnemyStatusWidget)
+    {
+        return;
+    }
+
+    EnemyStatusWidgetComponent->SetVisibility(true);
+
+    GetWorldTimerManager().SetTimer(StatusWidgetTimerHandle, this, &AEnemyCharacter::HideStatusWidget, StatusWidgetDisplayTime, false);
+}
+
+void AEnemyCharacter::HideStatusWidget()
+{
+    EnemyStatusWidgetComponent->SetVisibility(false);
 }

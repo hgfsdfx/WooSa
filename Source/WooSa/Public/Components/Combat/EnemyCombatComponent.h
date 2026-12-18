@@ -6,6 +6,8 @@
 #include "Components/Combat/PawnCombatComponent.h"
 #include "EnemyCombatComponent.generated.h"
 
+DECLARE_MULTICAST_DELEGATE_TwoParams(FOnDeceptionChanged, float, float);
+
 /**
  * 
  */
@@ -15,6 +17,9 @@ class WOOSA_API UEnemyCombatComponent : public UPawnCombatComponent
 	GENERATED_BODY()
 
 public:
+    // 기만 게이지 변경 시 호출
+    FOnDeceptionChanged OnDeceptionChanged;
+
     // 기만 게이지 증가
     UFUNCTION(BlueprintCallable, Category = "WooSa|Deception")
     void AddDeception(float Amount);

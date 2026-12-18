@@ -7,6 +7,9 @@
 #include "EnemyCharacter.generated.h"
 
 class UEnemyCombatComponent;
+class UWidgetComponent;
+class UEnemyStatusWidget;
+struct FOnAttributeChangeData;
 struct FStreamableHandle;
 
 /**
@@ -26,9 +29,18 @@ public:
 protected:
 	virtual void PossessedBy(AController* NewController) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void BeginPlay() override;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
 	UEnemyCombatComponent* EnemyCombatComponent;
+
+	// 적 상태 UI 컴포넌트
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<UWidgetComponent> EnemyStatusWidgetComponent;
+
+	// 마지막 피격 이후 UI 표시 시간
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI", meta = (ClampMin = "0.1"))
+	float StatusWidgetDisplayTime = 4.f;
 
 private:
 	enum class EInitState : uint8 { NotStarted, Loading, Ready };
@@ -37,6 +49,29 @@ private:
 
 	void InitEnemyData();
 	void OnEnemyInitDataLoaded();
+
+	// 적 상태 위젯 참조
+	UPROPERTY(Transient)
+	TObjectPtr<UEnemyStatusWidget> EnemyStatusWidget;
+
+	// UI 숨김 타이머
+	FTimerHandle StatusWidgetTimerHandle;
+
+	// 체력 변경 감지
+	void HandleHealthChanged(const FOnAttributeChangeData& Data);
+
+	// 최대 체력 변경 감지
+	void HandleMaxHealthChanged(const FOnAttributeChangeData& Data);
+
+	// 기만 게이지 변경 감지
+	void HandleDeceptionChanged(float CurrentDeception, float MaxDeception);
+
+	// 체력바 갱신
+	void RefreshHealthBar();
+	// UI 표시
+	void ShowStatusWidget();
+	// UI 숨김
+	void HideStatusWidget();
 
 public:
 	UFUNCTION(BlueprintPure, Category = "WooSa|Combat")
