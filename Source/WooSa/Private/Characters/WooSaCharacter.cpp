@@ -13,6 +13,10 @@
 #include "AbilitySystem/WooSaAbilitySystemComponent.h"
 #include "DataAssets/CharacterInit/DataAsset_CharacterInitData.h"
 #include "Components/Combat/WooSaCombatComponent.h"
+#include "Interfaces/InteractionInterface.h"
+#include "AbilitySystem/WooSaAttributeSet.h"
+#include "GameFramework/PlayerController.h"
+#include "Engine/World.h"
 
 AWooSaCharacter::AWooSaCharacter()
 {
@@ -89,6 +93,7 @@ void AWooSaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Sprint,ETriggerEvent::Completed,this,&ThisClass::Input_StopSprint);
 	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Sprint,ETriggerEvent::Canceled,this,&ThisClass::Input_StopSprint);
 	WooSaInputComponent->BindAbilityInputAction(InputConfigDataAsset,this,&ThisClass::Input_AbilityInputPressed,&ThisClass::Input_AbilityInputReleased);
+	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Interact,ETriggerEvent::Started,this,&ThisClass::Input_Interact);
 }
 
 void AWooSaCharacter::Input_Move(const FInputActionValue& InputActionValue)
@@ -159,6 +164,67 @@ void AWooSaCharacter::Input_StopSprint(const FInputActionValue& InputActionValue
     RefreshMovementSpeed();
 }
 
+void AWooSaCharacter::Input_Interact(const FInputActionValue& InputActionValue)
+{
+    APlayerController* PlayerController = GetController<APlayerController>();
+
+    if (!IsValid(PlayerController))
+    {
+        return;
+    }
+
+    FVector CameraLocation;
+    FRotator CameraRotation;
+
+    PlayerController->GetPlayerViewPoint( CameraLocation, CameraRotation);
+
+    const float CameraDistance = FVector::Distance(CameraLocation, GetActorLocation());
+
+    const FVector TraceStart = CameraLocation;
+    const FVector TraceEnd = TraceStart + CameraRotation.Vector() * (CameraDistance + InteractionDistance);
+
+    FHitResult HitResult;
+    FCollisionQueryParams QueryParams;
+
+    QueryParams.AddIgnoredActor(this);
+
+    TArray<AActor*> AttachedActors;
+    GetAttachedActors(AttachedActors);
+
+    QueryParams.AddIgnoredActors(AttachedActors);
+
+    const bool bHit = GetWorld()->LineTraceSingleByChannel(HitResult, TraceStart, TraceEnd, ECC_Visibility, QueryParams);
+    if (!bHit)
+    {
+        return;
+    }
+
+    AActor* HitActor = HitResult.GetActor();
+    if (!IsValid(HitActor))
+    {
+        return;
+    }
+
+    if (!HitActor->Implements<UInteractionInterface>())
+    {
+        return;
+    }
+
+    if (FVector::DistSquared(GetActorLocation(), HitResult.ImpactPoint) > FMath::Square(InteractionDistance))
+    {
+        return;
+    }
+
+    FHitResult ObstacleHit;
+    QueryParams.AddIgnoredActor(HitActor);
+    if (GetWorld()->LineTraceSingleByChannel(ObstacleHit, GetActorLocation(), HitResult.ImpactPoint, ECC_Visibility, QueryParams))
+    {
+        return;
+    }
+
+    IInteractionInterface::Execute_Interact(HitActor, this);
+}
+
 void AWooSaCharacter::Input_AbilityInputPressed(FGameplayTag InInputTag)
 {
 	WooSaAbilitySystemComponent->OnAbilityInputPressed(InInputTag);
@@ -174,4 +240,27 @@ void AWooSaCharacter::RefreshMovementSpeed()
     const float MoveSpeed = BaseWalkSpeed + BonusMoveSpeed;
 
     GetCharacterMovement()->MaxWalkSpeed = bIsSprinting ? MoveSpeed * SprintMultiplier : MoveSpeed;
+}
+
+bool AWooSaCharacter::RestoreAtRestPoint()
+{
+    if (!HasAuthority() || !IsValid(WooSaAbilitySystemComponent) || !IsValid(WooSaAttributeSet))
+    {
+        return false;
+    }
+
+    if (WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Shared_Status_Dead))
+    {
+        return false;
+    }
+
+    WooSaAbilitySystemComponent->SetNumericAttributeBase(UWooSaAttributeSet::GetCurrentHealthAttribute(), WooSaAttributeSet->GetMaxHealth());
+    WooSaAbilitySystemComponent->SetNumericAttributeBase(UWooSaAttributeSet::GetCurrentTalismansAttribute(), WooSaAttributeSet->GetMaxTalismans());
+    WooSaAbilitySystemComponent->SetNumericAttributeBase(UWooSaAttributeSet::GetCurrentPotionAttribute(), WooSaAttributeSet->GetMaxPotion());
+
+    FGameplayTagContainer CooldownTags;
+    CooldownTags.AddTag(FGameplayTag::RequestGameplayTag(FName(TEXT("Player.Cooldown.Skill"))));
+    WooSaAbilitySystemComponent->RemoveActiveEffectsWithGrantedTags(CooldownTags);
+
+    return true;
 }

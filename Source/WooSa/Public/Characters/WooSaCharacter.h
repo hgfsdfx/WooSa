@@ -57,6 +57,7 @@ private:
 	void Input_StopJumping(const FInputActionValue& InputActionValue);
 	void Input_Sprint(const FInputActionValue& InputActionValue);
 	void Input_StopSprint(const FInputActionValue& InputActionValue);
+	void Input_Interact(const FInputActionValue& InputActionValue);
 
 	void Input_AbilityInputPressed(FGameplayTag InInputTag);
 	void Input_AbilityInputReleased(FGameplayTag InInputTag);
@@ -77,6 +78,16 @@ private:
 
 #pragma endregion
 
+#pragma region Interaction
+
+    // 상호작용 가능 거리
+    UPROPERTY(EditDefaultsOnly, Category = "WooSa|Interaction",meta = (ClampMin = "0.0"))
+    float InteractionDistance = 250.f;
+
+#pragma endregion
+
 public:
 	FORCEINLINE UWooSaCombatComponent* GetWooSaCombatComponent() const { return WooSaCombatComponent; }
+
+	bool RestoreAtRestPoint();
 };
