@@ -1,6 +1,8 @@
 #include "Interactables/RestPoint.h"
 #include "Characters/WooSaCharacter.h"
 #include "Components/StaticMeshComponent.h"
+#include "Characters/EnemyCharacter.h"
+#include "EngineUtils.h"
 
 ARestPoint::ARestPoint()
 {
@@ -37,5 +39,13 @@ void ARestPoint::Rest(AWooSaCharacter* Player)
         return;
     }
 
-    UE_LOG(LogTemp, Log, TEXT("Rest Completed"));
+    for (TActorIterator<AEnemyCharacter> It(GetWorld()); It; ++It)
+    {
+        AEnemyCharacter* Enemy = *It;
+
+        if (IsValid(Enemy))
+        {
+            Enemy->ResetEnemyAtRest();
+        }
+    }
 }

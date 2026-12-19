@@ -53,6 +53,16 @@ void UEnemyCombatComponent::AddDeception(float Amount)
         false);
 }
 
+void UEnemyCombatComponent::ResetDeceptionAtRest()
+{
+    if (UWorld* World = GetWorld())
+    {
+        World->GetTimerManager().ClearTimer(DeceptionTimerHandle);
+    }
+
+    ResetDeception();
+}
+
 void UEnemyCombatComponent::OnHitTargetActor(AActor* HitActor)
 {
     ABaseCharacter* Target = Cast<ABaseCharacter>(HitActor);
@@ -111,7 +121,7 @@ void UEnemyCombatComponent::ResetDeception()
     OnDeceptionChanged.Broadcast(CurrentDeception, MaxDeception);
     UAbilitySystemComponent* EnemyASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetOwner());
 
-    if (EnemyASC)
+    if (EnemyASC && EnemyASC->HasMatchingGameplayTag(WooSaGameplayTags::Enemy_Status_Deceived))
     {
         EnemyASC->RemoveLooseGameplayTag(WooSaGameplayTags::Enemy_Status_Deceived);
     }

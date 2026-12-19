@@ -23,9 +23,6 @@ class WOOSA_API AEnemyCharacter : public ABaseCharacter
 public:
 	AEnemyCharacter();
 
-	UFUNCTION(BlueprintPure, Category = "WooSa|AI")
-	bool IsEnemyDataReady() const;
-
 protected:
 	virtual void PossessedBy(AController* NewController) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -42,6 +39,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI", meta = (ClampMin = "0.1"))
 	float StatusWidgetDisplayTime = 4.f;
 
+	// 휴식 시 초기화 대상 여부
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "WooSa|Rest")
+	bool bResetOnRest = false;
+
 private:
 	enum class EInitState : uint8 { NotStarted, Loading, Ready };
 	EInitState InitState = EInitState::NotStarted;
@@ -53,19 +54,14 @@ private:
 	// 적 상태 위젯 참조
 	UPROPERTY(Transient)
 	TObjectPtr<UEnemyStatusWidget> EnemyStatusWidget;
-
 	// UI 숨김 타이머
 	FTimerHandle StatusWidgetTimerHandle;
-
 	// 체력 변경 감지
 	void HandleHealthChanged(const FOnAttributeChangeData& Data);
-
 	// 최대 체력 변경 감지
 	void HandleMaxHealthChanged(const FOnAttributeChangeData& Data);
-
 	// 기만 게이지 변경 감지
 	void HandleDeceptionChanged(float CurrentDeception, float MaxDeception);
-
 	// 체력바 갱신
 	void RefreshHealthBar();
 	// UI 표시
@@ -73,7 +69,22 @@ private:
 	// UI 숨김
 	void HideStatusWidget();
 
+	// 최초 배치 위치 및 회전
+	FTransform InitialSpawnTransform;
+	// 사망 태그 변경 감지 핸들
+	FDelegateHandle DeathTagChangedHandle;
+	// 사망 태그 변경 감지
+	void HandleDeathTagChanged(FGameplayTag Tag, int32 NewCount);
+	// 몬스터 비활성화
+	void DeactivateEnemy();
+
 public:
 	UFUNCTION(BlueprintPure, Category = "WooSa|Combat")
 	FORCEINLINE UEnemyCombatComponent* GetEnemyCombatComponent() const { return EnemyCombatComponent;}
+
+	UFUNCTION(BlueprintPure, Category = "WooSa|AI")
+	bool IsEnemyDataReady() const;
+
+	// 휴식 시 몬스터 초기화
+	void ResetEnemyAtRest();
 };

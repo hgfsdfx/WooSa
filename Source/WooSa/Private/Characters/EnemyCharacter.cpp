@@ -11,6 +11,10 @@
 #include "AbilitySystem/WooSaAbilitySystemComponent.h"
 #include "AbilitySystem/WooSaAttributeSet.h"
 #include "TimerManager.h"
+#include "AIController.h"
+#include "BrainComponent.h"
+#include "WooSaGameplayTags.h"
+#include "Items/Weapons/WeaponBase.h"
 
 AEnemyCharacter::AEnemyCharacter()
 {
@@ -50,6 +54,11 @@ void AEnemyCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 	if (WooSaAbilitySystemComponent)
     {
+		if (DeathTagChangedHandle.IsValid())
+		{
+			WooSaAbilitySystemComponent->UnregisterGameplayTagEvent(DeathTagChangedHandle,WooSaGameplayTags::Shared_Status_Dead,EGameplayTagEventType::NewOrRemoved);
+			DeathTagChangedHandle.Reset();
+		}
         WooSaAbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(UWooSaAttributeSet::GetCurrentHealthAttribute()).RemoveAll(this);
         WooSaAbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(UWooSaAttributeSet::GetMaxHealthAttribute()).RemoveAll(this);
     }
@@ -73,10 +82,17 @@ void AEnemyCharacter::BeginPlay()
 {
     Super::BeginPlay();
 
+	// 최초 배치 위치 저장
+	InitialSpawnTransform = GetActorTransform();
+
+	// 사망 태그 변경 감지
+	if (HasAuthority() && WooSaAbilitySystemComponent)
+	{
+		DeathTagChangedHandle = WooSaAbilitySystemComponent->RegisterGameplayTagEvent(WooSaGameplayTags::Shared_Status_Dead,EGameplayTagEventType::NewOrRemoved).AddUObject(this,&AEnemyCharacter::HandleDeathTagChanged);
+	}
+
     EnemyStatusWidgetComponent->InitWidget();
-
     EnemyStatusWidget = Cast<UEnemyStatusWidget>(EnemyStatusWidgetComponent->GetUserWidgetObject());
-
     if (!EnemyStatusWidget)
     {
         return;
@@ -211,4 +227,100 @@ void AEnemyCharacter::ShowStatusWidget()
 void AEnemyCharacter::HideStatusWidget()
 {
     EnemyStatusWidgetComponent->SetVisibility(false);
+}
+
+void AEnemyCharacter::HandleDeathTagChanged(FGameplayTag Tag, int32 NewCount)
+{
+    if (NewCount > 0)
+    {
+        DeactivateEnemy();
+    }
+}
+
+void AEnemyCharacter::DeactivateEnemy()
+{
+    if (AAIController* AIController = Cast<AAIController>(GetController()))
+    {
+        AIController->StopMovement();
+
+        if (UBrainComponent* Brain = AIController->GetBrainComponent())
+        {
+            Brain->StopLogic(TEXT("Enemy Dead"));
+        }
+    }
+
+    WooSaAbilitySystemComponent->CancelAllAbilities();
+
+    StopAnimMontage();
+
+    EnemyCombatComponent->ToggleWeaponCollision(false);
+
+    GetCharacterMovement()->StopMovementImmediately();
+    GetCharacterMovement()->DisableMovement();
+    GetWorldTimerManager().ClearTimer(StatusWidgetTimerHandle);
+
+    HideStatusWidget();
+
+    if (AWeaponBase* Weapon = EnemyCombatComponent->GetCharacterCurrentEquippedWeapon())
+    {
+        Weapon->SetActorHiddenInGame(true);
+    }
+
+    SetActorEnableCollision(false);
+    SetActorHiddenInGame(true);
+}
+
+void AEnemyCharacter::ResetEnemyAtRest()
+{
+    if (!HasAuthority() || !bResetOnRest || !IsEnemyDataReady() || !IsValid(WooSaAbilitySystemComponent) || !IsValid(WooSaAttributeSet))
+    {
+        return;
+    }
+
+    AAIController* AIController = Cast<AAIController>(GetController());
+
+    if (AIController)
+    {
+        AIController->StopMovement();
+
+        if (UBrainComponent* Brain = AIController->GetBrainComponent())
+        {
+            Brain->StopLogic(TEXT("Rest Reset"));
+        }
+    }
+
+    WooSaAbilitySystemComponent->CancelAllAbilities();
+
+    StopAnimMontage();
+    EnemyCombatComponent->ToggleWeaponCollision(false);
+    EnemyCombatComponent->ResetDeceptionAtRest();
+
+    GetCharacterMovement()->StopMovementImmediately();
+    SetActorLocationAndRotation(InitialSpawnTransform.GetLocation(), InitialSpawnTransform.GetRotation(), false, nullptr, ETeleportType::TeleportPhysics);
+
+    WooSaAbilitySystemComponent->SetNumericAttributeBase(UWooSaAttributeSet::GetCurrentHealthAttribute(), WooSaAttributeSet->GetMaxHealth());
+    if (WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Shared_Status_Dead))
+    {
+        WooSaAbilitySystemComponent->RemoveLooseGameplayTag(WooSaGameplayTags::Shared_Status_Dead);
+    }
+
+    SetActorHiddenInGame(false);
+    SetActorEnableCollision(true);
+    GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+
+    if (AWeaponBase* Weapon = EnemyCombatComponent->GetCharacterCurrentEquippedWeapon())
+    {
+        Weapon->SetActorHiddenInGame(false);
+    }
+
+    GetWorldTimerManager().ClearTimer(StatusWidgetTimerHandle);
+    RefreshHealthBar();
+    HideStatusWidget();
+    if (AIController)
+    {
+        if (UBrainComponent* Brain = AIController->GetBrainComponent())
+        {
+            Brain->RestartLogic();
+        }
+    }
 }

@@ -32,6 +32,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "WooSa|Deception")
     float GetMaxDeception() const { return MaxDeception; }
 
+    // 휴식 시 기만 상태 및 타이머 초기화
+    void ResetDeceptionAtRest();
+
 protected:
     virtual void OnHitTargetActor(AActor* HitActor) override;
 
