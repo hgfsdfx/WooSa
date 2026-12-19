@@ -33,10 +33,12 @@ void UWooSaGameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, 
 
 UPawnCombatComponent* UWooSaGameplayAbility::GetPawnCombatComponentFromActorInfo() const
 {	
-	return GetAvatarActorFromActorInfo()->FindComponentByClass<UPawnCombatComponent>();
+	AActor* Avatar = CurrentActorInfo ? CurrentActorInfo->AvatarActor.Get() : nullptr;
+
+    return IsValid(Avatar) ? Avatar->FindComponentByClass<UPawnCombatComponent>() : nullptr;
 }
 
 UWooSaAbilitySystemComponent* UWooSaGameplayAbility::GetWooSaAbilitySystemComponentFromActorInfo() const
 {
-	return Cast<UWooSaAbilitySystemComponent>(CurrentActorInfo->AbilitySystemComponent);
+ 	return CurrentActorInfo ? Cast<UWooSaAbilitySystemComponent>(CurrentActorInfo->AbilitySystemComponent.Get()) : nullptr;
 }

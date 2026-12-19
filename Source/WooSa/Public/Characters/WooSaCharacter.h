@@ -25,9 +25,13 @@ public:
 	AWooSaCharacter();
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void PossessedBy(AController* NewController) override;
 
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+
+private:
+    bool bCharacterDataInitialized = false;
 
 #pragma region Components
 	
@@ -56,6 +60,20 @@ protected:
 
 	void Input_AbilityInputPressed(FGameplayTag InInputTag);
 	void Input_AbilityInputReleased(FGameplayTag InInputTag);
+
+#pragma endregion
+
+#pragma region Movement
+
+    UPROPERTY(EditDefaultsOnly, Category = "WooSa|Movement")
+    float BaseWalkSpeed = 400.f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "WooSa|Movement")
+    float SprintMultiplier = 1.5f;
+
+    float BonusMoveSpeed = 0.f;
+    bool bIsSprinting = false;
+    void RefreshMovementSpeed();
 
 #pragma endregion
 

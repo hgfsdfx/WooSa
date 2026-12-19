@@ -30,7 +30,7 @@ void UWooSaDamageExecution::Execute_Implementation(const FGameplayEffectCustomEx
 
     const float AdditionalDamage = Spec.GetSetByCallerMagnitude(WooSaGameplayTags::SetByCaller_AdditionalDamage, false, 1.f);
 
-    const float EffectiveDefense = DefensePower;
+    const float EffectiveDefense = FMath::Max(DefensePower, 1.f);
     float FinalDamage = BaseAttackPower * AdditionalDamage / EffectiveDefense;
 
     // 피격 대상이 기만 상태일 경우 받는 피해량 10% 증가

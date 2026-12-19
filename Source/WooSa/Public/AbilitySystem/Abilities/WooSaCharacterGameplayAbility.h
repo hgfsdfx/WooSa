@@ -27,7 +27,4 @@ public:
 	UFUNCTION(BlueprintPure, Category = "WooSa|Ability")
 	UWooSaCombatComponent* GetWooSaCombatComponentFromActorInfo();
 
-private:
-	TWeakObjectPtr<AWooSaCharacter> CachedWooSaCharacter;
-	TWeakObjectPtr<AWooSaController> CachedWooSaController;
 };

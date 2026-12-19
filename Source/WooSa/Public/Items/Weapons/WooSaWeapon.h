@@ -5,7 +5,6 @@
 #include "CoreMinimal.h"
 #include "Items/Weapons/WeaponBase.h"
 #include "WooSaTypes/WooSaStructTypes.h"
-#include "GameplayAbilitySpecHandle.h"
 #include "WooSaWeapon.generated.h"
 
 /**
@@ -19,13 +18,4 @@ class WOOSA_API AWooSaWeapon : public AWeaponBase
 public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "WeaponData")
 	FWooSaWeaponData WooSaWeaponData;
-	
-	UFUNCTION(BlueprintCallable)
-	void AssignGrantedAbilitySpecHandle(const TArray<FGameplayAbilitySpecHandle>& InSpecHandles);
-
-	UFUNCTION(BlueprintPure)
-	TArray<FGameplayAbilitySpecHandle> GetGrantedAbilitySpecHandles() const;
-	
-private:
-	TArray<FGameplayAbilitySpecHandle> GrantedAbilitySpecHandles;
 };

@@ -23,20 +23,25 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WooSa|Combat")
 	AWeaponBase* GetCharacterCurrentEquippedWeapon() const;
 
-	UPROPERTY(BlueprintReadWrite, Category = "Warrior|Combat")
+	UPROPERTY(BlueprintReadWrite, Category = "WooSa|Combat")
 	FGameplayTag CurrentEquippedWeaponTag;
 
-	UFUNCTION(BlueprintCallable, Category = "Warrior|Combat")
+	UFUNCTION(BlueprintCallable, Category = "WooSa|Combat")
 	AWeaponBase* GetCharacterCarriedWeaponByTag(FGameplayTag InWeaponTagToGet) const;
 
 	UFUNCTION(BlueprintCallable, Category = "WooSa|Combat")
     void ToggleWeaponCollision(bool bEnable);
 	
 private:
-    TMap<FGameplayTag, AWeaponBase*> CharacterCarriedWaeponMap;
+    UPROPERTY(Transient)
+    TMap<FGameplayTag, TObjectPtr<AWeaponBase>> CharacterCarriedWeaponMap;
+
+    TSet<TWeakObjectPtr<AActor>> HitActorsThisWindow;
 
 protected:
     virtual void OnHitTargetActor(AActor* HitActor);
 
-    TSet<TWeakObjectPtr<AActor>> HitActorsThisWindow;
+    bool TryRegisterHitTarget(AActor* Target);
+
+    void SendMeleeHitEvent(AActor* Target) const;
 };

@@ -3,9 +3,9 @@
 
 #include "Components/Combat/WooSaCombatComponent.h"
 #include "Items/Weapons/WooSaWeapon.h"
-#include "AbilitySystemBlueprintLibrary.h"
 #include "Characters/EnemyCharacter.h"
 #include "WooSaGameplayTags.h"
+#include "AbilitySystemComponent.h"
 
 AWooSaWeapon* UWooSaCombatComponent::GetWooSaCarriedWeaponByTag(FGameplayTag InWeaponTag) const
 {
@@ -25,19 +25,16 @@ void UWooSaCombatComponent::OnHitTargetActor(AActor* HitActor)
         return;
     }
 
-    const TWeakObjectPtr<AActor> TargetKey(Enemy);
-    if (HitActorsThisWindow.Contains(TargetKey))
+    UAbilitySystemComponent* TargetASC = Enemy->GetAbilitySystemComponent();
+    if (!TargetASC || TargetASC->HasMatchingGameplayTag(WooSaGameplayTags::Shared_Status_Dead))
     {
         return;
     }
 
-    HitActorsThisWindow.Add(TargetKey);
+    if (!TryRegisterHitTarget(Enemy))
+    {
+        return;
+    }
 
-    AActor* Attacker = GetOwner();
-
-    FGameplayEventData EventData;
-    EventData.Instigator = Attacker;
-    EventData.Target = Enemy;
-
-    UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(Attacker, WooSaGameplayTags::Shared_Event_MeleeHit, EventData);
+    SendMeleeHitEvent(Enemy);
 }

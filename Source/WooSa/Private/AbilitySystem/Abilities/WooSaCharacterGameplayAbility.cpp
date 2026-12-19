@@ -7,25 +7,17 @@
 
 AWooSaCharacter* UWooSaCharacterGameplayAbility::GetWooSaCharacterFromActorInfo()
 {   
-	if (!CachedWooSaCharacter.IsValid())
-	{
-		CachedWooSaCharacter = Cast<AWooSaCharacter>(CurrentActorInfo->AvatarActor);
-	}
-   
-    return CachedWooSaCharacter.IsValid()? CachedWooSaCharacter.Get() : nullptr;
+    return CurrentActorInfo ? Cast<AWooSaCharacter>(CurrentActorInfo->AvatarActor.Get()) : nullptr;
 }
 
 AWooSaController* UWooSaCharacterGameplayAbility::GetWooSaControllerFromActorInfo()
 {	
-	if (!CachedWooSaController.IsValid())
-	{
-		CachedWooSaController = Cast<AWooSaController>(CurrentActorInfo->PlayerController);
-	}
-
-	return CachedWooSaController.IsValid()? CachedWooSaController.Get() : nullptr;
+    return CurrentActorInfo ? Cast<AWooSaController>(CurrentActorInfo->PlayerController.Get()) : nullptr;
 }
 
 UWooSaCombatComponent* UWooSaCharacterGameplayAbility::GetWooSaCombatComponentFromActorInfo()
 {
-	return GetWooSaCharacterFromActorInfo()->GetWooSaCombatComponent();
+    AWooSaCharacter* Character = GetWooSaCharacterFromActorInfo();
+
+    return IsValid(Character) ? Character->GetWooSaCombatComponent() : nullptr;
 }

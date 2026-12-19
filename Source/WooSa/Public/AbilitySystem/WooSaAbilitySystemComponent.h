@@ -20,5 +20,8 @@ public:
 	void OnAbilityInputReleased(const FGameplayTag& InInputTag);
 
 	UFUNCTION(BlueprintCallable, Category = "WooSa|Ability")
-	void GrantWooSaWeaponAbilities(const TArray<FWooSaAbilitySet>& InDefaultWeaponAbilities, const TArray<FWooSaSkillAbilitySet>& inSkillWeaponAbilities, TArray<FGameplayAbilitySpecHandle>& OutGrantedAbilitySpecHandles);
+	void GrantWooSaWeaponAbilities(const TArray<FWooSaAbilitySet>& InDefaultWeaponAbilities, const TArray<FWooSaSkillAbilitySet>& InSkillWeaponAbilities);
+
+private:
+    void GrantWeaponAbility(const FWooSaAbilitySet& AbilitySet);
 };

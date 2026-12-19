@@ -7,44 +7,51 @@
 
 void UWooSaAbilitySystemComponent::OnAbilityInputPressed(const FGameplayTag& InInputTag)
 {
-	if (!InInputTag.IsValid())
-	{
-		return;
-	}
+    if (!InInputTag.IsValid())
+    {
+        return;
+    }
 
-	for (const FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities())
-	{
-		if(!AbilitySpec.GetDynamicSpecSourceTags().HasTagExact(InInputTag)) continue;
+    ABILITYLIST_SCOPE_LOCK();
 
-		TryActivateAbility(AbilitySpec.Handle);
-	}
+    for (const FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities())
+    {
+        if (!AbilitySpec.GetDynamicSpecSourceTags().HasTagExact(InInputTag))
+        {
+            continue;
+        }
+
+        TryActivateAbility(AbilitySpec.Handle);
+    }
 }
 
 void UWooSaAbilitySystemComponent::OnAbilityInputReleased(const FGameplayTag& InInputTag)
 {
 }
 
-void UWooSaAbilitySystemComponent::GrantWooSaWeaponAbilities(const TArray<FWooSaAbilitySet>& InDefaultWeaponAbilities, const TArray<FWooSaSkillAbilitySet>& inSkillWeaponAbilities, TArray<FGameplayAbilitySpecHandle>& OutGrantedAbilitySpecHandles)
+void UWooSaAbilitySystemComponent::GrantWooSaWeaponAbilities(const TArray<FWooSaAbilitySet>& InDefaultWeaponAbilities, const TArray<FWooSaSkillAbilitySet>& InSkillWeaponAbilities)
 {
     for (const FWooSaAbilitySet& AbilitySet : InDefaultWeaponAbilities)
     {
-        if (!AbilitySet.IsValid()) continue;
-
-        FGameplayAbilitySpec AbilitySpec(AbilitySet.AbilityToGrant);
-        AbilitySpec.SourceObject = GetAvatarActor();
-        AbilitySpec.GetDynamicSpecSourceTags().AddTag(AbilitySet.InputTag);
-
-        OutGrantedAbilitySpecHandles.AddUnique(GiveAbility(AbilitySpec));
+        GrantWeaponAbility(AbilitySet);
     }
 
-    for (const FWooSaSkillAbilitySet& AbilitySet : inSkillWeaponAbilities)
+    for (const FWooSaSkillAbilitySet& AbilitySet : InSkillWeaponAbilities)
     {
-        if (!AbilitySet.IsValid()) continue;
-
-        FGameplayAbilitySpec AbilitySpec(AbilitySet.AbilityToGrant);
-        AbilitySpec.SourceObject = GetAvatarActor();
-        AbilitySpec.GetDynamicSpecSourceTags().AddTag(AbilitySet.InputTag);
-
-        OutGrantedAbilitySpecHandles.AddUnique(GiveAbility(AbilitySpec));
+        GrantWeaponAbility(AbilitySet);
     }
+}
+
+void UWooSaAbilitySystemComponent::GrantWeaponAbility(const FWooSaAbilitySet& AbilitySet)
+{
+    if (!AbilitySet.IsValid())
+    {
+        return;
+    }
+
+    FGameplayAbilitySpec AbilitySpec(AbilitySet.AbilityToGrant);
+    AbilitySpec.SourceObject = GetAvatarActor();
+    AbilitySpec.GetDynamicSpecSourceTags().AddTag(AbilitySet.InputTag);
+
+    GiveAbility(AbilitySpec);
 }

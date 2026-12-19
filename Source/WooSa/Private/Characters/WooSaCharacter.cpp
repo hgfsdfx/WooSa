@@ -34,7 +34,7 @@ AWooSaCharacter::AWooSaCharacter()
 
 	GetCharacterMovement()->bOrientRotationToMovement = true;
 	GetCharacterMovement()->RotationRate = FRotator(0.f,500.f,0.f);		// 방향 전환 속도 설정
-	GetCharacterMovement()->MaxWalkSpeed = 400.f;						// 이동 속도
+	GetCharacterMovement()->MaxWalkSpeed = BaseWalkSpeed;						// 이동 속도
 	GetCharacterMovement()->BrakingDecelerationWalking = 2000.f;		// 이동 입력을 놓았을 때 감속 설정
 	GetCharacterMovement()->JumpZVelocity = 600.f;						// 점프의 높이를 결정하는 출발 속도
 	GetCharacterMovement()->AirControl = 0.2f;							// 공중에서 방향을 바꾸는 정도
@@ -42,17 +42,28 @@ AWooSaCharacter::AWooSaCharacter()
 	WooSaCombatComponent = CreateDefaultSubobject<UWooSaCombatComponent>(TEXT("WooSaCombatComponent"));
 }
 
+void AWooSaCharacter::BeginPlay()
+{
+    Super::BeginPlay();
+
+    RefreshMovementSpeed();
+}
+
 void AWooSaCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
 
-	if (!CharacterInitData.IsNull())
-	{
-		if (UDataAsset_CharacterInitData* LoadedData = CharacterInitData.LoadSynchronous())
-		{
-			LoadedData->GiveToAbilitySystemComponent(WooSaAbilitySystemComponent);
-		}
-	}
+ 	if (bCharacterDataInitialized || CharacterInitData.IsNull())
+    {
+        return;
+    }
+
+    if (UDataAsset_CharacterInitData* LoadedData = CharacterInitData.LoadSynchronous())
+    {
+        bCharacterDataInitialized = true;
+
+        LoadedData->GiveToAbilitySystemComponent(WooSaAbilitySystemComponent);
+    }
 }
 
 void AWooSaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -133,12 +144,19 @@ void AWooSaCharacter::Input_StopJumping(const FInputActionValue& InputActionValu
 
 void AWooSaCharacter::Input_Sprint(const FInputActionValue& InputActionValue)
 {
-    GetCharacterMovement()->MaxWalkSpeed = 600.f;
+	if (Controller && Controller->IsMoveInputIgnored())
+    {
+        return;
+    }
+
+    bIsSprinting = true;
+    RefreshMovementSpeed();
 }
 
 void AWooSaCharacter::Input_StopSprint(const FInputActionValue& InputActionValue)
 {
-    GetCharacterMovement()->MaxWalkSpeed = 400.f;
+    bIsSprinting = false;
+    RefreshMovementSpeed();
 }
 
 void AWooSaCharacter::Input_AbilityInputPressed(FGameplayTag InInputTag)
@@ -149,4 +167,11 @@ void AWooSaCharacter::Input_AbilityInputPressed(FGameplayTag InInputTag)
 void AWooSaCharacter::Input_AbilityInputReleased(FGameplayTag InInputTag)
 {
 	WooSaAbilitySystemComponent->OnAbilityInputReleased(InInputTag);
+}
+
+void AWooSaCharacter::RefreshMovementSpeed()
+{
+    const float MoveSpeed = BaseWalkSpeed + BonusMoveSpeed;
+
+    GetCharacterMovement()->MaxWalkSpeed = bIsSprinting ? MoveSpeed * SprintMultiplier : MoveSpeed;
 }

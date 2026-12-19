@@ -38,11 +38,11 @@ struct FWooSaWeaponData
 	GENERATED_BODY()
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
-	UInputMappingContext* WeaponInputMappingContext;
+	UInputMappingContext* WeaponInputMappingContext = nullptr;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (TitleProperty = "InputTag"))
-	TArray<FWooSaAbilitySet> DefaultWeaponAbilites;
+	TArray<FWooSaAbilitySet> DefaultWeaponAbilities;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (TitleProperty = "InputTag"))
-	TArray<FWooSaSkillAbilitySet> SkillWeaponAbilites;
+	TArray<FWooSaSkillAbilitySet> SkillWeaponAbilities;
 };

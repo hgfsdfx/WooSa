@@ -1,4 +1,4 @@
-#include "AbilitySystem/Abilities/WooSaRightClikeAbility.h"
+#include "AbilitySystem/Abilities/WooSaRightClickAbility.h"
 #include "Characters/BaseCharacter.h"
 #include "Characters/WooSaCharacter.h"
 #include "CollisionQueryParams.h"
@@ -10,7 +10,7 @@
 #include "AbilitySystem/WooSaAttributeSet.h"
 #include "WooSaGameplayTags.h"
 
-ABaseCharacter* UWooSaRightClikeAbility::TrySpawnScarecrowInFront()
+ABaseCharacter* UWooSaRightClickAbility::TrySpawnScarecrowInFront()
 {
     AWooSaCharacter* Player = GetWooSaCharacterFromActorInfo();
 
@@ -124,7 +124,7 @@ ABaseCharacter* UWooSaRightClikeAbility::TrySpawnScarecrowInFront()
     return Scarecrow;
 }
 
-bool UWooSaRightClikeAbility::TryRecallToScarecrow(ABaseCharacter* Scarecrow)
+bool UWooSaRightClickAbility::TryRecallToScarecrow(ABaseCharacter* Scarecrow)
 {
     AWooSaCharacter* Player = GetWooSaCharacterFromActorInfo();
 

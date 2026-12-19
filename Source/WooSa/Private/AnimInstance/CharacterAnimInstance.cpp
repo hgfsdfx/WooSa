@@ -7,24 +7,25 @@
 
 void UCharacterAnimInstance::NativeInitializeAnimation()
 {
-	OwningCharacter = Cast<ABaseCharacter>(TryGetPawnOwner());
+    Super::NativeInitializeAnimation();
 
-    if (OwningCharacter)
-    {
-        OwningMovementComponent = OwningCharacter->GetCharacterMovement();
-    }
+    OwningCharacter = Cast<ABaseCharacter>(TryGetPawnOwner());
+
+    OwningMovementComponent = OwningCharacter ? OwningCharacter->GetCharacterMovement() : nullptr;
 }
 
-void UCharacterAnimInstance::NativeThreadSafeUpdateAnimation(float DeltaSeconds)
+void UCharacterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 {
-	if (!OwningCharacter || !OwningMovementComponent)
+    Super::NativeUpdateAnimation(DeltaSeconds);
+
+    if (!IsValid(OwningCharacter) || !IsValid(OwningMovementComponent))
     {
         return;
     }
 
     GroundSpeed = OwningCharacter->GetVelocity().Size2D();
 
-    bHasAcceleration = OwningMovementComponent->GetCurrentAcceleration().SizeSquared2D()>0.f;
+    bHasAcceleration = OwningMovementComponent->GetCurrentAcceleration().SizeSquared2D() > 0.f;
 
     bIsInAir = OwningMovementComponent->IsFalling();
 }

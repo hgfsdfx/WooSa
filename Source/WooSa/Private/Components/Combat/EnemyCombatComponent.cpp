@@ -3,7 +3,6 @@
 
 #include "Components/Combat/EnemyCombatComponent.h"
 #include "AbilitySystemBlueprintLibrary.h"
-#include "Characters/WooSaCharacter.h"
 #include "WooSaGameplayTags.h"
 #include "AbilitySystemComponent.h"
 #include "Characters/BaseCharacter.h"
@@ -37,12 +36,6 @@ void UEnemyCombatComponent::AddDeception(float Amount)
     // UI 갱신 알림
     OnDeceptionChanged.Broadcast(CurrentDeception,MaxDeception);
 
-    // 테스트용 로그
-    UE_LOG(LogTemp, Log,TEXT("%s Deception: %.1f / %.1f"),
-        *Enemy->GetName(),
-        CurrentDeception,
-        MaxDeception);
-
     if (CurrentDeception < MaxDeception)
     {
         return;
@@ -69,26 +62,23 @@ void UEnemyCombatComponent::OnHitTargetActor(AActor* HitActor)
     }
 
     UAbilitySystemComponent* TargetASC = Target->GetAbilitySystemComponent();
-    if (!TargetASC)
+    if (!TargetASC || TargetASC->HasMatchingGameplayTag(WooSaGameplayTags::Shared_Status_Dead))
     {
         return;
     }
 
-    // 플레이어 또는 플레이어의 소환물인지 확인
     const bool bIsPlayer = Target->IsPlayerControlled();
     const bool bIsPlayerSummon = TargetASC->HasMatchingGameplayTag(WooSaGameplayTags::Player_Summon);
+
     if (!bIsPlayer && !bIsPlayerSummon)
     {
         return;
     }
 
-    // 동일한 공격 구간에서 중복 피격 방지
-    const TWeakObjectPtr<AActor> TargetKey(Target);
-    if (HitActorsThisWindow.Contains(TargetKey))
+    if (!TryRegisterHitTarget(Target))
     {
         return;
     }
-    HitActorsThisWindow.Add(TargetKey);
 
     // 무적 상태 확인
     if (TargetASC->HasMatchingGameplayTag(WooSaGameplayTags::Shared_Status_Invincible))
@@ -98,20 +88,10 @@ void UEnemyCombatComponent::OnHitTargetActor(AActor* HitActor)
         {
             AddDeception(PerfectDodgeDeception);
         }
-        
         return;
     }
 
-    AActor* Attacker = GetOwner();
-
-    FGameplayEventData EventData;
-    EventData.Instigator = Attacker;
-    EventData.Target = Target;
-
-    UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(
-        Attacker,
-        WooSaGameplayTags::Shared_Event_MeleeHit,
-        EventData);
+    SendMeleeHitEvent(Target);
 }
 
 void UEnemyCombatComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -135,6 +115,4 @@ void UEnemyCombatComponent::ResetDeception()
     {
         EnemyASC->RemoveLooseGameplayTag(WooSaGameplayTags::Enemy_Status_Deceived);
     }
-
-    UE_LOG(LogTemp, Log, TEXT("Deception Reset"));
 }

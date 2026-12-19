@@ -62,3 +62,56 @@ void UWooSaAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallb
         Data.Target.AddLooseGameplayTag(WooSaGameplayTags::Shared_Status_Dead);
     }
 }
+
+void UWooSaAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue)
+{
+    Super::PreAttributeChange(Attribute, NewValue);
+
+    if (Attribute == GetCurrentHealthAttribute())
+    {
+        NewValue = FMath::Clamp(NewValue, 0.f, GetMaxHealth());
+    }
+    else if (Attribute == GetCurrentTalismansAttribute())
+    {
+        NewValue = FMath::Clamp(NewValue, 0.f, GetMaxTalismans());
+    }
+    else if (Attribute == GetCurrentPotionAttribute())
+    {
+        NewValue = FMath::Clamp(NewValue, 0.f, GetMaxPotion());
+    }
+    else if (Attribute == GetDefensePowerAttribute() || Attribute == GetMaxHealthAttribute())
+    {
+        NewValue = FMath::Max(NewValue, 1.f);
+    }
+    else if (Attribute == GetAttackPowerAttribute() || Attribute == GetMaxTalismansAttribute() || Attribute == GetMaxPotionAttribute())
+    {
+        NewValue = FMath::Max(NewValue, 0.f);
+    }
+}
+
+void UWooSaAttributeSet::PostAttributeChange(const FGameplayAttribute& Attribute, float OldValue, float NewValue)
+{
+    Super::PostAttributeChange(Attribute, OldValue, NewValue);
+
+    if (Attribute == GetMaxHealthAttribute())
+    {
+        if (GetCurrentHealth() > NewValue)
+        {
+            SetCurrentHealth(NewValue);
+        }
+    }
+    else if (Attribute == GetMaxTalismansAttribute())
+    {
+        if (GetCurrentTalismans() > NewValue)
+        {
+            SetCurrentTalismans(NewValue);
+        }
+    }
+    else if (Attribute == GetMaxPotionAttribute())
+    {
+        if (GetCurrentPotion() > NewValue)
+        {
+            SetCurrentPotion(NewValue);
+        }
+    }
+}

@@ -4,13 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "AbilitySystem/Abilities/WooSaCharacterGameplayAbility.h"
-#include "WooSaRightClikeAbility.generated.h"
+#include "WooSaRightClickAbility.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class WOOSA_API UWooSaRightClikeAbility : public UWooSaCharacterGameplayAbility
+class WOOSA_API UWooSaRightClickAbility : public UWooSaCharacterGameplayAbility
 {
 	GENERATED_BODY()
 	
@@ -23,7 +23,7 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Scarecrow")
     bool TryRecallToScarecrow(ABaseCharacter* Scarecrow);
 
-    // GA 클래스 디폴트에서 BP_WooSa_RightClike를 지정한다.
+    // GA 클래스 디폴트에서 BP_WooSa_RightClick를 지정한다.
     UPROPERTY(EditDefaultsOnly, Category = "Scarecrow")
     TSubclassOf<ABaseCharacter> ScarecrowClass;
 

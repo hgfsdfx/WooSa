@@ -2,13 +2,3 @@
 
 
 #include "Items/Weapons/WooSaWeapon.h"
-
-void AWooSaWeapon::AssignGrantedAbilitySpecHandle(const TArray<FGameplayAbilitySpecHandle>& InSpecHandles)
-{
-	GrantedAbilitySpecHandles = InSpecHandles;
-}
-
-TArray<FGameplayAbilitySpecHandle> AWooSaWeapon::GetGrantedAbilitySpecHandles() const
-{
-	return GrantedAbilitySpecHandles;
-}
