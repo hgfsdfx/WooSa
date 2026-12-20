@@ -24,4 +24,7 @@ namespace WooSaGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(Player_Cooldown_Skill_RightClike, "Player.Cooldown.Skill.RightClike");
 
 	UE_DEFINE_GAMEPLAY_TAG(Player_Weapon_Staff, "Player.Weapon.Staff");
+
+	UE_DEFINE_GAMEPLAY_TAG(InputTag_Interact, "InputTag.Interact");
+	UE_DEFINE_GAMEPLAY_TAG(Player_State_Fishing, "Player.State.Fishing");
 }

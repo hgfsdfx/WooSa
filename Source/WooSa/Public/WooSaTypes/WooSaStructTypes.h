@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameplayTagContainer.h"
+#include "Engine/DataTable.h"
 #include "WooSaStructTypes.generated.h"
 
 class UWooSaGameplayAbility;
@@ -45,4 +46,22 @@ struct FWooSaWeaponData
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (TitleProperty = "InputTag"))
 	TArray<FWooSaSkillAbilitySet> SkillWeaponAbilites;
+};
+
+USTRUCT(BlueprintType)
+struct FWooSaFishData : public FTableRowBase
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly)
+    FString FishName;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly)
+    FString Rarity;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly)
+    int32 Chance = 0;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly)
+    int32 Price = 0;
 };

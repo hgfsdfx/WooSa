@@ -26,10 +26,8 @@ public:
 
 protected:
 	virtual void PossessedBy(AController* NewController) override;
-
+	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-
-#pragma region Components
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera", meta = (AllowPrivateAccess = "true"))
 	USpringArmComponent* CameraBoom;
@@ -39,6 +37,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat", meta = (AllowPrivateAccess = "true"))
 	UWooSaCombatComponent* WooSaCombatComponent;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Fishing")
+	TSubclassOf<class UWooSaFishingAbility> FishingAbilityClass;
+	
 
 #pragma endregion
 
@@ -57,8 +59,12 @@ protected:
 	void Input_AbilityInputPressed(FGameplayTag InInputTag);
 	void Input_AbilityInputReleased(FGameplayTag InInputTag);
 
+	void Input_Interact(const FInputActionValue& InputActionValue);
+
 #pragma endregion
 
+
 public:
+	bool FindFishingWater(FHitResult& OutHit) const;
 	FORCEINLINE UWooSaCombatComponent* GetWooSaCombatComponent() const { return WooSaCombatComponent; }
 };

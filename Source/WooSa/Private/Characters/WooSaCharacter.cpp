@@ -13,6 +13,9 @@
 #include "AbilitySystem/WooSaAbilitySystemComponent.h"
 #include "DataAssets/CharacterInit/DataAsset_CharacterInitData.h"
 #include "Components/Combat/WooSaCombatComponent.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "AbilitySystem/Abilities/WooSaFishingAbility.h"
 
 AWooSaCharacter::AWooSaCharacter()
 {
@@ -40,6 +43,9 @@ AWooSaCharacter::AWooSaCharacter()
 	GetCharacterMovement()->AirControl = 0.2f;							// 공중에서 방향을 바꾸는 정도
 
 	WooSaCombatComponent = CreateDefaultSubobject<UWooSaCombatComponent>(TEXT("WooSaCombatComponent"));
+
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = true;
 }
 
 void AWooSaCharacter::PossessedBy(AController* NewController)
@@ -78,6 +84,8 @@ void AWooSaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Sprint,ETriggerEvent::Completed,this,&ThisClass::Input_StopSprint);
 	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Sprint,ETriggerEvent::Canceled,this,&ThisClass::Input_StopSprint);
 	WooSaInputComponent->BindAbilityInputAction(InputConfigDataAsset,this,&ThisClass::Input_AbilityInputPressed,&ThisClass::Input_AbilityInputReleased);
+
+	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Interact,ETriggerEvent::Started,this,&ThisClass::Input_Interact);
 }
 
 void AWooSaCharacter::Input_Move(const FInputActionValue& InputActionValue)
@@ -144,4 +152,48 @@ void AWooSaCharacter::Input_AbilityInputPressed(FGameplayTag InInputTag)
 void AWooSaCharacter::Input_AbilityInputReleased(FGameplayTag InInputTag)
 {
 	WooSaAbilitySystemComponent->OnAbilityInputReleased(InInputTag);
+}
+
+
+
+void AWooSaCharacter::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+
+    FHitResult Hit;
+
+    if (FindFishingWater(Hit))
+    {
+        GEngine->AddOnScreenDebugMessage(1001, 0.1f, FColor::Cyan, TEXT("F 낚시"));
+    }
+    else
+    {
+        GEngine->RemoveOnScreenDebugMessage(1001);
+    }
+}
+
+bool AWooSaCharacter::FindFishingWater(FHitResult& OutHit) const
+{
+    const FVector Start = GetActorLocation();
+    const FVector End = Start + GetActorForwardVector() * 300.f
+        - FVector(0.f, 0.f, 150.f);
+
+    FCollisionQueryParams Params;
+    Params.AddIgnoredActor(this);
+
+    if (!GetWorld()->LineTraceSingleByChannel(OutHit, Start, End, ECC_Visibility, Params))
+    {
+        return false;
+    }
+
+    const AActor* Target = OutHit.GetActor();
+    return Target && Target->ActorHasTag(TEXT("FishingWater"));
+}
+
+void AWooSaCharacter::Input_Interact(const FInputActionValue& InputActionValue)
+{
+    if (FishingAbilityClass)
+    {
+        WooSaAbilitySystemComponent->TryActivateAbilityByClass(FishingAbilityClass);
+    }
 }

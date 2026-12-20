@@ -26,4 +26,7 @@ namespace WooSaGameplayTags
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Cooldown_Skill_RightClike);
 
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Weapon_Staff);
+
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Interact);
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_State_Fishing);
 }
