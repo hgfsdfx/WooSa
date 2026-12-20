@@ -27,7 +27,7 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void PossessedBy(AController* NewController) override;
-
+	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
 private:
@@ -43,6 +43,10 @@ private:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat", meta = (AllowPrivateAccess = "true"))
 	UWooSaCombatComponent* WooSaCombatComponent;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Fishing")
+	TSubclassOf<class UWooSaFishingAbility> FishingAbilityClass;
+
 
 #pragma endregion
 
@@ -84,9 +88,12 @@ private:
     UPROPERTY(EditDefaultsOnly, Category = "WooSa|Interaction",meta = (ClampMin = "0.0"))
     float InteractionDistance = 250.f;
 
+    AActor* FindInteractionTarget() const;
+
 #pragma endregion
 
 public:
+	bool FindFishingWater(FHitResult& OutHit) const;
 	FORCEINLINE UWooSaCombatComponent* GetWooSaCombatComponent() const { return WooSaCombatComponent; }
 
 	bool RestoreAtRestPoint();

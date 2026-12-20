@@ -19,7 +19,7 @@ public class WooSa : ModuleRules
 			"GameplayAbilities",
 			"UMG" });
 
-		PrivateDependencyModuleNames.AddRange(new string[] { "NavigationSystem", "AIModule" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "NavigationSystem", "AIModule", "CableComponent" });
 
 		// Uncomment if you are using Slate UI
 		// PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });

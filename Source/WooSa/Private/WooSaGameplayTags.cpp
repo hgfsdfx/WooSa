@@ -25,6 +25,7 @@ namespace WooSaGameplayTags
 
 	UE_DEFINE_GAMEPLAY_TAG(Player_Status_PerfectDodge, "Player.Status.PerfectDodge");
 	UE_DEFINE_GAMEPLAY_TAG(Player_Status_Attacking, "Player.Status.Attacking");
+	UE_DEFINE_GAMEPLAY_TAG(Player_State_Fishing, "Player.State.Fishing");
 
 	UE_DEFINE_GAMEPLAY_TAG(Player_Cooldown_Skill_BlinkStep, "Player.Cooldown.Skill.BlinkStep");
 	UE_DEFINE_GAMEPLAY_TAG(Player_Cooldown_Skill_CloneSummon, "Player.Cooldown.Skill.CloneSummon");

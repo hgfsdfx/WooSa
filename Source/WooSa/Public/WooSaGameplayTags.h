@@ -27,6 +27,7 @@ namespace WooSaGameplayTags
 
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Status_PerfectDodge);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Status_Attacking);
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_State_Fishing);
 
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Cooldown_Skill_BlinkStep);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Cooldown_Skill_CloneSummon);

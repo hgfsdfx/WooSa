@@ -14,6 +14,8 @@
 #include "DataAssets/CharacterInit/DataAsset_CharacterInitData.h"
 #include "Components/Combat/WooSaCombatComponent.h"
 #include "Interfaces/InteractionInterface.h"
+#include "Engine/Engine.h"
+#include "AbilitySystem/Abilities/WooSaFishingAbility.h"
 #include "AbilitySystem/WooSaAttributeSet.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
@@ -44,6 +46,9 @@ AWooSaCharacter::AWooSaCharacter()
 	GetCharacterMovement()->AirControl = 0.2f;							// 공중에서 방향을 바꾸는 정도
 
 	WooSaCombatComponent = CreateDefaultSubobject<UWooSaCombatComponent>(TEXT("WooSaCombatComponent"));
+
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = true;
 }
 
 void AWooSaCharacter::BeginPlay()
@@ -164,13 +169,13 @@ void AWooSaCharacter::Input_StopSprint(const FInputActionValue& InputActionValue
     RefreshMovementSpeed();
 }
 
-void AWooSaCharacter::Input_Interact(const FInputActionValue& InputActionValue)
+AActor* AWooSaCharacter::FindInteractionTarget() const
 {
     APlayerController* PlayerController = GetController<APlayerController>();
 
     if (!IsValid(PlayerController))
     {
-        return;
+        return nullptr;
     }
 
     FVector CameraLocation;
@@ -196,33 +201,64 @@ void AWooSaCharacter::Input_Interact(const FInputActionValue& InputActionValue)
     const bool bHit = GetWorld()->LineTraceSingleByChannel(HitResult, TraceStart, TraceEnd, ECC_Visibility, QueryParams);
     if (!bHit)
     {
-        return;
+        return nullptr;
     }
 
     AActor* HitActor = HitResult.GetActor();
     if (!IsValid(HitActor))
     {
-        return;
+        return nullptr;
     }
 
     if (!HitActor->Implements<UInteractionInterface>())
     {
-        return;
+        return nullptr;
     }
 
     if (FVector::DistSquared(GetActorLocation(), HitResult.ImpactPoint) > FMath::Square(InteractionDistance))
     {
-        return;
+        return nullptr;
     }
 
     FHitResult ObstacleHit;
     QueryParams.AddIgnoredActor(HitActor);
     if (GetWorld()->LineTraceSingleByChannel(ObstacleHit, GetActorLocation(), HitResult.ImpactPoint, ECC_Visibility, QueryParams))
     {
+        return nullptr;
+    }
+
+    return HitActor;
+}
+
+void AWooSaCharacter::Input_Interact(const FInputActionValue& InputActionValue)
+{
+    if (!IsPlayerControlled() || !IsValid(WooSaAbilitySystemComponent) ||
+        WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Shared_Status_Dead))
+    {
         return;
     }
 
-    IInteractionInterface::Execute_Interact(HitActor, this);
+    // Keep the same input for the bite and hook even when looking away.
+    const bool bFishing = WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Player_State_Fishing);
+    if (!bFishing)
+    {
+        if (AActor* Target = FindInteractionTarget())
+        {
+            IInteractionInterface::Execute_Interact(Target, this);
+            return;
+        }
+
+        FHitResult WaterHit;
+        if (!FindFishingWater(WaterHit))
+        {
+            return;
+        }
+    }
+
+    if (FishingAbilityClass)
+    {
+        WooSaAbilitySystemComponent->TryActivateAbilityByClass(FishingAbilityClass);
+    }
 }
 
 void AWooSaCharacter::Input_AbilityInputPressed(FGameplayTag InInputTag)
@@ -263,4 +299,47 @@ bool AWooSaCharacter::RestoreAtRestPoint()
     WooSaAbilitySystemComponent->RemoveActiveEffectsWithGrantedTags(CooldownTags);
 
     return true;
+}
+
+void AWooSaCharacter::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+
+    FHitResult Hit;
+
+    if (!GEngine || !IsPlayerControlled() || !IsLocallyControlled())
+    {
+        return;
+    }
+
+    if (FishingAbilityClass && !WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Player_State_Fishing)
+        && FindFishingWater(Hit) && !FindInteractionTarget())
+    {
+        GEngine->AddOnScreenDebugMessage(1001, 0.1f, FColor::Cyan, TEXT("F 낚시"));
+    }
+    else
+    {
+        GEngine->RemoveOnScreenDebugMessage(1001);
+    }
+}
+
+bool AWooSaCharacter::FindFishingWater(FHitResult& OutHit) const
+{
+    const FVector Start = GetActorLocation();
+    const FVector End = Start + GetActorForwardVector() * 300.f
+        - FVector(0.f, 0.f, 150.f);
+
+    FCollisionQueryParams Params;
+    Params.AddIgnoredActor(this);
+    TArray<AActor*> AttachedActors;
+    GetAttachedActors(AttachedActors);
+    Params.AddIgnoredActors(AttachedActors);
+
+    if (!GetWorld()->LineTraceSingleByChannel(OutHit, Start, End, ECC_Visibility, Params))
+    {
+        return false;
+    }
+
+    const AActor* Target = OutHit.GetActor();
+    return Target && Target->ActorHasTag(TEXT("FishingWater"));
 }
