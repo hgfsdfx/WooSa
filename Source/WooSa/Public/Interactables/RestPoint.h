@@ -7,6 +7,7 @@
 
 class AWooSaCharacter;
 class UStaticMeshComponent;
+class UArrowComponent;
 
 UCLASS()
 class WOOSA_API ARestPoint
@@ -22,6 +23,9 @@ public:
 protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "WooSa|RestPoint")
     TObjectPtr<UStaticMeshComponent> RestPointMesh;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "WooSa|RestPoint")
+    TObjectPtr<UArrowComponent> RespawnPoint;
 
 private:
     void Rest(AWooSaCharacter* Player);

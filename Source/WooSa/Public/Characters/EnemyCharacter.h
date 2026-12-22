@@ -41,7 +41,7 @@ protected:
 
 	// 휴식 시 초기화 대상 여부
 	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "WooSa|Rest")
-	bool bResetOnRest = false;
+	bool bResetOnRest = true;
 
 private:
 	enum class EInitState : uint8 { NotStarted, Loading, Ready };
