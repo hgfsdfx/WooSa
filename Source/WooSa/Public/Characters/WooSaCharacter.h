@@ -29,6 +29,7 @@ protected:
 	virtual void PossessedBy(AController* NewController) override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
     bool bCharacterDataInitialized = false;
@@ -89,6 +90,22 @@ private:
     float InteractionDistance = 250.f;
 
     AActor* FindInteractionTarget() const;
+
+#pragma endregion
+
+#pragma region Death
+
+    UPROPERTY(EditDefaultsOnly,Category = "WooSa|Death", meta = (ClampMin = "0.1"))
+    float RespawnDelay = 2.f;
+
+    bool bIsDead = false;
+
+    FDelegateHandle DeathTagChangedHandle;
+    FTimerHandle RespawnTimerHandle;
+
+    void HandleDeathTagChanged(FGameplayTag Tag, int32 NewCount);
+    void HandlePlayerDeath();
+    void RespawnPlayer();
 
 #pragma endregion
 

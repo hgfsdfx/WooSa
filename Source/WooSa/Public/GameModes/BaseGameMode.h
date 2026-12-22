@@ -14,4 +14,6 @@ class WOOSA_API ABaseGameMode : public AGameModeBase
 {
 	GENERATED_BODY()
 	
+public:
+    virtual void RestartPlayer(AController* NewPlayer) override;
 };

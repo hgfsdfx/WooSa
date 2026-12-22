@@ -19,6 +19,8 @@
 #include "AbilitySystem/WooSaAttributeSet.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
+#include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
 
 AWooSaCharacter::AWooSaCharacter()
 {
@@ -56,6 +58,12 @@ void AWooSaCharacter::BeginPlay()
     Super::BeginPlay();
 
     RefreshMovementSpeed();
+
+    if (HasAuthority() && IsValid(WooSaAbilitySystemComponent))
+    {
+        DeathTagChangedHandle = WooSaAbilitySystemComponent->RegisterGameplayTagEvent
+        (WooSaGameplayTags::Shared_Status_Dead, EGameplayTagEventType::NewOrRemoved).AddUObject(this, &AWooSaCharacter::HandleDeathTagChanged);
+    }
 }
 
 void AWooSaCharacter::PossessedBy(AController* NewController)
@@ -323,11 +331,77 @@ void AWooSaCharacter::Tick(float DeltaSeconds)
     }
 }
 
+void AWooSaCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    GetWorldTimerManager().ClearTimer(RespawnTimerHandle);
+
+    if (IsValid(WooSaAbilitySystemComponent) && DeathTagChangedHandle.IsValid())
+    {
+        WooSaAbilitySystemComponent->UnregisterGameplayTagEvent(
+                DeathTagChangedHandle,
+                WooSaGameplayTags::Shared_Status_Dead,
+                EGameplayTagEventType::NewOrRemoved
+            );
+
+        DeathTagChangedHandle.Reset();
+    }
+
+    Super::EndPlay(EndPlayReason);
+}
+
+void AWooSaCharacter::HandleDeathTagChanged(FGameplayTag Tag, int32 NewCount)
+{
+    if (NewCount <= 0 || bIsDead)
+    {
+        return;
+    }
+
+    if (!IsPlayerControlled())
+    {
+        return;
+    }
+
+    HandlePlayerDeath();
+}
+
+void AWooSaCharacter::HandlePlayerDeath()
+{
+    if (!HasAuthority() || bIsDead)
+    {
+        return;
+    }
+
+    bIsDead = true;
+    WooSaAbilitySystemComponent->CancelAllAbilities();
+    StopAnimMontage();
+    WooSaCombatComponent->ToggleWeaponCollision(false);
+    GetCharacterMovement()->StopMovementImmediately();
+    GetCharacterMovement()->DisableMovement();
+
+    if (APlayerController* PC = Cast<APlayerController>(GetController()))
+    {
+        DisableInput(PC);
+    }
+
+    GetWorldTimerManager().SetTimer(RespawnTimerHandle, this, &AWooSaCharacter::RespawnPlayer, RespawnDelay, false);
+}
+
+void AWooSaCharacter::RespawnPlayer()
+{
+    if (!HasAuthority() || !bIsDead)
+    {
+        return;
+    }
+
+    const FString CurrentLevelName = UGameplayStatics::GetCurrentLevelName( this, true);
+
+    UGameplayStatics::OpenLevel(this, FName(*CurrentLevelName));
+}
+
 bool AWooSaCharacter::FindFishingWater(FHitResult& OutHit) const
 {
     const FVector Start = GetActorLocation();
-    const FVector End = Start + GetActorForwardVector() * 300.f
-        - FVector(0.f, 0.f, 150.f);
+    const FVector End = Start + GetActorForwardVector() * 300.f - FVector(0.f, 0.f, 150.f);
 
     FCollisionQueryParams Params;
     Params.AddIgnoredActor(this);
