@@ -94,7 +94,7 @@ void UWooSaFishingAbility::ActivateAbility(
         Character->GetCharacterMovement()->StopMovementImmediately();
         Character->GetCharacterMovement()->DisableMovement();
         Character->GetAbilitySystemComponent()->AddLooseGameplayTag(
-        WooSaGameplayTags::Player_State_Fishing);
+        WooSaGameplayTags::Player_Status_Fishing);
         AWooSaWeapon* Weapon =
             Character->GetWooSaCombatComponent()->GetWooSaCurrentEquippedWeapon();
 
@@ -247,7 +247,7 @@ void UWooSaFishingAbility::FinishFishing(bool bSuccess)
         Character->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 
         Character->GetAbilitySystemComponent()->RemoveLooseGameplayTag(
-            WooSaGameplayTags::Player_State_Fishing);
+            WooSaGameplayTags::Player_Status_Fishing);
 
         AWooSaWeapon* Weapon =
             Character->GetWooSaCombatComponent()->GetWooSaCurrentEquippedWeapon();

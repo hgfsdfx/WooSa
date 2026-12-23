@@ -247,7 +247,7 @@ void AWooSaCharacter::Input_Interact(const FInputActionValue& InputActionValue)
     }
 
     // Keep the same input for the bite and hook even when looking away.
-    const bool bFishing = WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Player_State_Fishing);
+    const bool bFishing = WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Player_Status_Fishing);
     if (!bFishing)
     {
         if (AActor* Target = FindInteractionTarget())
@@ -320,7 +320,7 @@ void AWooSaCharacter::Tick(float DeltaSeconds)
         return;
     }
 
-    if (FishingAbilityClass && !WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Player_State_Fishing)
+    if (FishingAbilityClass && !WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Player_Status_Fishing)
         && FindFishingWater(Hit) && !FindInteractionTarget())
     {
         GEngine->AddOnScreenDebugMessage(1001, 0.1f, FColor::Cyan, TEXT("F 낚시"));

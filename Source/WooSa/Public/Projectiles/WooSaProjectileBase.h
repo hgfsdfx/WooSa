@@ -6,7 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "WooSaProjectileBase.generated.h"
 
-class USphereComponent;
+class UBoxComponent;
 class UProjectileMovementComponent;
 class UNiagaraComponent;
 class UNiagaraSystem;
@@ -30,8 +30,8 @@ protected:
 #pragma region Components
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Projectile")
-    TObjectPtr<USphereComponent> CollisionSphere;
-
+	TObjectPtr<UBoxComponent> CollisionBox;
+	
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Projectile")
     TObjectPtr<UProjectileMovementComponent> ProjectileMovement;
 

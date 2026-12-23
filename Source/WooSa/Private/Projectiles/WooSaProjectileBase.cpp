@@ -1,5 +1,5 @@
 #include "Projectiles/WooSaProjectileBase.h"
-#include "Components/SphereComponent.h"
+#include "Components/BoxComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
@@ -19,20 +19,20 @@ AWooSaProjectileBase::AWooSaProjectileBase()
 
     SpawnCollisionHandlingMethod = ESpawnActorCollisionHandlingMethod::DontSpawnIfColliding;
 
-	CollisionSphere = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionSphere"));
-	SetRootComponent(CollisionSphere);
-	CollisionSphere->InitSphereRadius(20.f);
-	CollisionSphere->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-	CollisionSphere->SetCollisionObjectType(ECC_GameTraceChannel1);
-	CollisionSphere->SetCollisionResponseToAllChannels(ECR_Ignore);
-	CollisionSphere->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
-	CollisionSphere->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Block);
-	CollisionSphere->SetCollisionResponseToChannel(ECC_PhysicsBody, ECR_Block);
-	CollisionSphere->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
-	CollisionSphere->SetGenerateOverlapEvents(true);
+    CollisionBox = CreateDefaultSubobject<UBoxComponent>(TEXT("CollisionBox"));
+    SetRootComponent(CollisionBox);
+    CollisionBox->InitBoxExtent(FVector(30.f, 50.f, 30.f));
+    CollisionBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    CollisionBox->SetCollisionObjectType(ECC_GameTraceChannel1);
+    CollisionBox->SetCollisionResponseToAllChannels(ECR_Ignore);
+    CollisionBox->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+    CollisionBox->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Block);
+    CollisionBox->SetCollisionResponseToChannel(ECC_PhysicsBody, ECR_Block);
+    CollisionBox->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+    CollisionBox->SetGenerateOverlapEvents(true);
 
 	ProjectileMovement = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("ProjectileMovement"));
-	ProjectileMovement->SetUpdatedComponent(CollisionSphere);
+	ProjectileMovement->SetUpdatedComponent(CollisionBox);
 	ProjectileMovement->InitialSpeed = 1800.f;
 	ProjectileMovement->MaxSpeed = 1800.f;
 	ProjectileMovement->Velocity = FVector::ForwardVector;
@@ -42,7 +42,7 @@ AWooSaProjectileBase::AWooSaProjectileBase()
 	ProjectileMovement->bSweepCollision = true;
 
 	FlightEffect = CreateDefaultSubobject<UNiagaraComponent>(TEXT("FlightEffect"));
-	FlightEffect->SetupAttachment(CollisionSphere);
+	FlightEffect->SetupAttachment(CollisionBox);
 }
 
 void AWooSaProjectileBase::BeginPlay()
@@ -57,7 +57,7 @@ void AWooSaProjectileBase::BeginPlay()
         return;
     }
 
-    CollisionSphere->IgnoreActorWhenMoving(Source, true);
+    CollisionBox->IgnoreActorWhenMoving(Source, true);
 
     TArray<AActor*> AttachedActors;
 
@@ -65,15 +65,15 @@ void AWooSaProjectileBase::BeginPlay()
 
     for (AActor* Attached : AttachedActors)
     {
-        CollisionSphere->IgnoreActorWhenMoving(Attached, true);
+        CollisionBox->IgnoreActorWhenMoving(Attached, true);
     }
 
-    CollisionSphere->OnComponentBeginOverlap.AddUniqueDynamic(this, &ThisClass::HandleOverlap);
+    CollisionBox->OnComponentBeginOverlap.AddUniqueDynamic(this, &ThisClass::HandleOverlap);
     ProjectileMovement->OnProjectileStop.AddUniqueDynamic(this, &ThisClass::HandleStop);
 
     TArray<AActor*> Targets;
 
-    CollisionSphere->GetOverlappingActors(Targets, ABaseCharacter::StaticClass());
+    CollisionBox->GetOverlappingActors(Targets, ABaseCharacter::StaticClass());
 
     for (AActor* Target : Targets)
     {
