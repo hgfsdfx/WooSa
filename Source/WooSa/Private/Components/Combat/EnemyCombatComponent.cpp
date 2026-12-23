@@ -96,7 +96,7 @@ void UEnemyCombatComponent::OnHitTargetActor(AActor* HitActor)
         // 플레이어가 완벽한 회피에 성공한 경우
         if (bIsPlayer && TargetASC->HasMatchingGameplayTag(WooSaGameplayTags::Player_Status_PerfectDodge))
         {
-            AddDeception(PerfectDodgeDeception);
+            RegisterPerfectDodge();
         }
         return;
     }

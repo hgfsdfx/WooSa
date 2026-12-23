@@ -35,6 +35,8 @@ public:
     // 휴식 시 기만 상태 및 타이머 초기화
     void ResetDeceptionAtRest();
 
+    void RegisterPerfectDodge() {AddDeception(PerfectDodgeDeception);}
+
 protected:
     virtual void OnHitTargetActor(AActor* HitActor) override;
 
