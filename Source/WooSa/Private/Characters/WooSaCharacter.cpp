@@ -22,6 +22,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 #include "Components/Targeting/TargetLockComponent.h"
+#include "Characters/EnemyCharacter.h"
 
 AWooSaCharacter::AWooSaCharacter()
 {
@@ -115,23 +116,41 @@ void AWooSaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 
 void AWooSaCharacter::Input_Move(const FInputActionValue& InputActionValue)
 {	
-	const FVector2D MovementVector = InputActionValue.Get<FVector2D>();
+    if (!Controller)
+    {
+        return;
+    }
 
-	const FRotator MovementRotation(0.f,Controller->GetControlRotation().Yaw,0.f);
+    const FVector2D MovementVector = InputActionValue.Get<FVector2D>();
 
-	if (MovementVector.Y != 0.f)
-	{
-		const FVector ForwardDirection = MovementRotation.RotateVector(FVector::ForwardVector);
+    FRotator MovementRotation(0.f, Controller->GetControlRotation().Yaw, 0.f);
 
-		AddMovementInput(ForwardDirection,MovementVector.Y);
-	}
+    if (TargetLockComponent && TargetLockComponent->IsTargetLocked())
+    {
+        AEnemyCharacter* Target = TargetLockComponent->GetCurrentTarget();
 
-	if (MovementVector.X != 0.f)
-	{
-		const FVector RightDirection = MovementRotation.RotateVector(FVector::RightVector);
+        if (IsValid(Target))
+        {
+            const FVector ToTarget = (Target->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
 
-		AddMovementInput(RightDirection,MovementVector.X);
-	}
+            if (!ToTarget.IsNearlyZero())
+            {
+                MovementRotation = FRotator(0.f, ToTarget.Rotation().Yaw, 0.f);
+            }
+        }
+    }
+
+    if (MovementVector.Y != 0.f)
+    {
+        const FVector ForwardDirection = MovementRotation.RotateVector(FVector::ForwardVector);
+        AddMovementInput(ForwardDirection, MovementVector.Y);
+    }
+
+    if (MovementVector.X != 0.f)
+    {
+        const FVector RightDirection = MovementRotation.RotateVector(FVector::RightVector);
+        AddMovementInput(RightDirection, MovementVector.X);
+    }
 }
 
 void AWooSaCharacter::Input_Look(const FInputActionValue& InputActionValue)

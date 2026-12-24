@@ -85,4 +85,8 @@ private:
 
     void SetTarget(AEnemyCharacter* NewTarget);
     void UpdateCameraRotation(float DeltaTime);
+
+	bool bSavedOrientRotationToMovement = true;
+    bool bSavedUseControllerRotationYaw = false;
+    bool bRotationSettingsSaved = false;
 };

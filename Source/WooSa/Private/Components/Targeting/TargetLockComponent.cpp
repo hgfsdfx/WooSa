@@ -255,11 +255,22 @@ void UTargetLockComponent::ToggleTargetLock()
 
 void UTargetLockComponent::SetTarget(AEnemyCharacter* NewTarget)
 {
-    if (!IsValid(NewTarget))
+	if (!IsValid(NewTarget) || !IsValid(OwnerCharacter))
     {
         return;
     }
 
+    UCharacterMovementComponent* Movement = OwnerCharacter->GetCharacterMovement();
+
+    if (!bRotationSettingsSaved)
+    {
+        bSavedOrientRotationToMovement = Movement->bOrientRotationToMovement;
+        bSavedUseControllerRotationYaw = OwnerCharacter->bUseControllerRotationYaw;
+        bRotationSettingsSaved = true;
+    }
+
+    Movement->bOrientRotationToMovement = false;
+    OwnerCharacter->bUseControllerRotationYaw = true;
     CurrentTarget = NewTarget;
 
     LostSightTime = 0.f;
@@ -270,6 +281,14 @@ void UTargetLockComponent::SetTarget(AEnemyCharacter* NewTarget)
 
 void UTargetLockComponent::UnlockTarget()
 {
+ 	if (IsValid(OwnerCharacter) && bRotationSettingsSaved)
+    {
+        OwnerCharacter->GetCharacterMovement()->bOrientRotationToMovement = bSavedOrientRotationToMovement;
+        OwnerCharacter->bUseControllerRotationYaw = bSavedUseControllerRotationYaw;
+    }
+
+    bRotationSettingsSaved = false;
+
     CurrentTarget.Reset();
 
     AccumulatedMouseX = 0.f;
