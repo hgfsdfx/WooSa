@@ -12,6 +12,7 @@ class UCameraComponent;
 class UDataAsset_InputConfig;
 struct FInputActionValue;
 class UWooSaCombatComponent;
+class UTargetLockComponent;
 
 /**
  * 
@@ -48,6 +49,8 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Fishing")
 	TSubclassOf<class UWooSaFishingAbility> FishingAbilityClass;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TargetLock", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UTargetLockComponent> TargetLockComponent;
 
 #pragma endregion
 
@@ -63,6 +66,7 @@ private:
 	void Input_Sprint(const FInputActionValue& InputActionValue);
 	void Input_StopSprint(const FInputActionValue& InputActionValue);
 	void Input_Interact(const FInputActionValue& InputActionValue);
+	void Input_TargetLock(const FInputActionValue& InputActionValue);
 
 	void Input_AbilityInputPressed(FGameplayTag InInputTag);
 	void Input_AbilityInputReleased(FGameplayTag InInputTag);
@@ -114,4 +118,7 @@ public:
 	FORCEINLINE UWooSaCombatComponent* GetWooSaCombatComponent() const { return WooSaCombatComponent; }
 
 	bool RestoreAtRestPoint();
+
+	UFUNCTION(BlueprintPure, Category = "TargetLock")
+	UTargetLockComponent* GetTargetLockComponent() const{ return TargetLockComponent; }
 };

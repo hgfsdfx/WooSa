@@ -14,6 +14,7 @@ namespace WooSaGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Skill_WindBlast, "InputTag.Skill.WindBlast");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Skill_RightClick, "InputTag.Skill.RightClick");
 	UE_DEFINE_GAMEPLAY_TAG(InputTag_Interact, "InputTag.Interact");
+	UE_DEFINE_GAMEPLAY_TAG(InputTag_TargetLock, "InputTag.TargetLock");
 	
 	/* Player Tags */
 	UE_DEFINE_GAMEPLAY_TAG(Player_Ability_LightAttack, "Player.Ability.LightAttack");

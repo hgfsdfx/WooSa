@@ -16,6 +16,7 @@ namespace WooSaGameplayTags
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Skill_WindBlast);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Skill_RightClick);
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Interact);
+	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_TargetLock);
 
 	/* Player Tags */
 	WOOSA_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Player_Ability_LightAttack);

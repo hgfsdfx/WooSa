@@ -21,6 +21,7 @@
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "Components/Targeting/TargetLockComponent.h"
 
 AWooSaCharacter::AWooSaCharacter()
 {
@@ -48,6 +49,7 @@ AWooSaCharacter::AWooSaCharacter()
 	GetCharacterMovement()->AirControl = 0.2f;							// 공중에서 방향을 바꾸는 정도
 
 	WooSaCombatComponent = CreateDefaultSubobject<UWooSaCombatComponent>(TEXT("WooSaCombatComponent"));
+    TargetLockComponent = CreateDefaultSubobject<UTargetLockComponent>(TEXT("TargetLockComponent"));
 
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = true;
@@ -107,6 +109,8 @@ void AWooSaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Sprint,ETriggerEvent::Canceled,this,&ThisClass::Input_StopSprint);
 	WooSaInputComponent->BindAbilityInputAction(InputConfigDataAsset,this,&ThisClass::Input_AbilityInputPressed,&ThisClass::Input_AbilityInputReleased);
 	WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset,WooSaGameplayTags::InputTag_Interact,ETriggerEvent::Started,this,&ThisClass::Input_Interact);
+    WooSaInputComponent->BindNativeInputAction(InputConfigDataAsset, WooSaGameplayTags::InputTag_TargetLock,ETriggerEvent::Started,this,&ThisClass::Input_TargetLock
+);
 }
 
 void AWooSaCharacter::Input_Move(const FInputActionValue& InputActionValue)
@@ -132,17 +136,23 @@ void AWooSaCharacter::Input_Move(const FInputActionValue& InputActionValue)
 
 void AWooSaCharacter::Input_Look(const FInputActionValue& InputActionValue)
 {
-	const FVector2D LookAxisVector = InputActionValue.Get<FVector2D>();
-	
-	if (LookAxisVector.X != 0.f)
-	{
-		AddControllerYawInput(LookAxisVector.X);
-	}
+    const FVector2D LookAxisVector = InputActionValue.Get<FVector2D>();
 
-	if (LookAxisVector.Y != 0.f)
-	{
-		AddControllerPitchInput(LookAxisVector.Y);
-	}
+    if (TargetLockComponent && TargetLockComponent->IsTargetLocked())
+    {
+        TargetLockComponent->HandleLookInput(LookAxisVector.X);
+        return;
+    }
+
+    if (LookAxisVector.X != 0.f)
+    {
+        AddControllerYawInput(LookAxisVector.X);
+    }
+
+    if (LookAxisVector.Y != 0.f)
+    {
+        AddControllerPitchInput(LookAxisVector.Y);
+    }
 }
 
 void AWooSaCharacter::Input_Jump(const FInputActionValue& InputActionValue)
@@ -175,6 +185,44 @@ void AWooSaCharacter::Input_StopSprint(const FInputActionValue& InputActionValue
 {
     bIsSprinting = false;
     RefreshMovementSpeed();
+}
+
+void AWooSaCharacter::Input_Interact(const FInputActionValue& InputActionValue)
+{
+    if (!IsPlayerControlled() || !IsValid(WooSaAbilitySystemComponent) ||
+        WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Shared_Status_Dead))
+    {
+        return;
+    }
+
+    const bool bFishing = WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Player_Status_Fishing);
+    if (!bFishing)
+    {
+        if (AActor* Target = FindInteractionTarget())
+        {
+            IInteractionInterface::Execute_Interact(Target, this);
+            return;
+        }
+
+        FHitResult WaterHit;
+        if (!FindFishingWater(WaterHit))
+        {
+            return;
+        }
+    }
+
+    if (FishingAbilityClass)
+    {
+        WooSaAbilitySystemComponent->TryActivateAbilityByClass(FishingAbilityClass);
+    }
+}
+
+void AWooSaCharacter::Input_TargetLock(const FInputActionValue& InputActionValue)
+{
+    if (TargetLockComponent)
+    {
+        TargetLockComponent->ToggleTargetLock();
+    }
 }
 
 AActor* AWooSaCharacter::FindInteractionTarget() const
@@ -236,37 +284,6 @@ AActor* AWooSaCharacter::FindInteractionTarget() const
     }
 
     return HitActor;
-}
-
-void AWooSaCharacter::Input_Interact(const FInputActionValue& InputActionValue)
-{
-    if (!IsPlayerControlled() || !IsValid(WooSaAbilitySystemComponent) ||
-        WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Shared_Status_Dead))
-    {
-        return;
-    }
-
-    // Keep the same input for the bite and hook even when looking away.
-    const bool bFishing = WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Player_Status_Fishing);
-    if (!bFishing)
-    {
-        if (AActor* Target = FindInteractionTarget())
-        {
-            IInteractionInterface::Execute_Interact(Target, this);
-            return;
-        }
-
-        FHitResult WaterHit;
-        if (!FindFishingWater(WaterHit))
-        {
-            return;
-        }
-    }
-
-    if (FishingAbilityClass)
-    {
-        WooSaAbilitySystemComponent->TryActivateAbilityByClass(FishingAbilityClass);
-    }
 }
 
 void AWooSaCharacter::Input_AbilityInputPressed(FGameplayTag InInputTag)
