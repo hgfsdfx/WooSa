@@ -35,6 +35,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI")
 	TObjectPtr<UWidgetComponent> EnemyStatusWidgetComponent;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI|TargetLock")
+	TObjectPtr<UWidgetComponent> TargetLockWidgetComponent;
+
 	// 마지막 피격 이후 UI 표시 시간
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI", meta = (ClampMin = "0.1"))
 	float StatusWidgetDisplayTime = 4.f;
@@ -87,4 +90,7 @@ public:
 
 	// 휴식 시 몬스터 초기화
 	void ResetEnemyAtRest();
+
+	UFUNCTION(BlueprintCallable, Category = "WooSa|TargetLock")
+	void SetTargetLockMarkerVisible(bool bVisible);
 };

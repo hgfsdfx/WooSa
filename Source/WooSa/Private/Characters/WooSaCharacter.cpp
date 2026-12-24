@@ -34,7 +34,7 @@ AWooSaCharacter::AWooSaCharacter()
 
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(GetRootComponent());
-	CameraBoom->TargetArmLength = 300.f;
+	CameraBoom->TargetArmLength = 350.f;
 	CameraBoom->SocketOffset = FVector(0.f,0.f,60.f);
 	CameraBoom->bUsePawnControlRotation = true;
 

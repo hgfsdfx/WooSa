@@ -22,6 +22,13 @@ void UTargetLockComponent::BeginPlay()
     OwnerCharacter = Cast<AWooSaCharacter>(GetOwner());
 }
 
+void UTargetLockComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    UnlockTarget();
+
+    Super::EndPlay(EndPlayReason);
+}
+
 APlayerController* UTargetLockComponent::GetPlayerController() const
 {
     if (!IsValid(OwnerCharacter))
@@ -272,6 +279,11 @@ void UTargetLockComponent::SetTarget(AEnemyCharacter* NewTarget)
         return;
     }
 
+    if (CurrentTarget.IsValid())
+    {
+        CurrentTarget->SetTargetLockMarkerVisible(false);
+    }
+
     UCharacterMovementComponent* Movement = OwnerCharacter->GetCharacterMovement();
 
     if (!bRotationSettingsSaved)
@@ -285,6 +297,8 @@ void UTargetLockComponent::SetTarget(AEnemyCharacter* NewTarget)
     OwnerCharacter->bUseControllerRotationYaw = true;
     CurrentTarget = NewTarget;
 
+    NewTarget->SetTargetLockMarkerVisible(true);
+
     LostSightTime = 0.f;
     AccumulatedMouseX = 0.f;
 
@@ -293,6 +307,11 @@ void UTargetLockComponent::SetTarget(AEnemyCharacter* NewTarget)
 
 void UTargetLockComponent::UnlockTarget()
 {
+	if (CurrentTarget.IsValid())
+    {
+        CurrentTarget->SetTargetLockMarkerVisible(false);
+    }
+
  	if (IsValid(OwnerCharacter) && bRotationSettingsSaved)
     {
         OwnerCharacter->GetCharacterMovement()->bOrientRotationToMovement = bSavedOrientRotationToMovement;
@@ -333,7 +352,7 @@ void UTargetLockComponent::UpdateCameraRotation(float DeltaTime)
 
     FRotator DesiredRotation = (TargetLocation - CameraLocation).Rotation();
 
-    DesiredRotation.Pitch = FMath::Clamp(DesiredRotation.Pitch, -45.f, 45.f);
+    DesiredRotation.Pitch = -25.f;
     DesiredRotation.Roll = 0.f;
 
     const FRotator NewRotation = FMath::RInterpTo(PC->GetControlRotation(), DesiredRotation, DeltaTime, CameraInterpSpeed);

@@ -39,6 +39,15 @@ AEnemyCharacter::AEnemyCharacter()
 	EnemyStatusWidgetComponent->SetPivot(FVector2D(0.5f, 0.5f));
 	EnemyStatusWidgetComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	EnemyStatusWidgetComponent->SetVisibility(false);
+
+    TargetLockWidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("TargetLockWidgetComponent"));
+    TargetLockWidgetComponent->SetupAttachment(GetRootComponent());
+    TargetLockWidgetComponent->SetRelativeLocation(FVector(0.f, 0.f, 30.f));
+    TargetLockWidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
+    TargetLockWidgetComponent->SetDrawSize(FVector2D(32.f, 32.f));
+    TargetLockWidgetComponent->SetPivot(FVector2D(0.5f, 0.5f));
+    TargetLockWidgetComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    TargetLockWidgetComponent->SetVisibility(false);
 }
 
 void AEnemyCharacter::PossessedBy(AController* NewController)
@@ -260,6 +269,7 @@ void AEnemyCharacter::DeactivateEnemy()
     GetWorldTimerManager().ClearTimer(StatusWidgetTimerHandle);
 
     HideStatusWidget();
+    SetTargetLockMarkerVisible(false);
 
     if (AWeaponBase* Weapon = EnemyCombatComponent->GetCharacterCurrentEquippedWeapon())
     {
@@ -323,4 +333,14 @@ void AEnemyCharacter::ResetEnemyAtRest()
             Brain->RestartLogic();
         }
     }
+}
+
+void AEnemyCharacter::SetTargetLockMarkerVisible(bool bVisible)
+{
+    if (!IsValid(TargetLockWidgetComponent))
+    {
+        return;
+    }
+
+    TargetLockWidgetComponent->SetVisibility(bVisible);
 }
