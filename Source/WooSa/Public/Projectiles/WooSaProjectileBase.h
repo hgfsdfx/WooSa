@@ -60,8 +60,16 @@ protected:
 
 #pragma endregion
 
+#pragma region Pierce
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projectile|Pierce", meta = (ClampMin = "0"))
+    int32 MaxHitCount = 1;
+
+#pragma endregion
+
 private:
     bool bFinished = false;
+    TSet<TWeakObjectPtr<AActor>> HitActors;
 
     UFUNCTION()
     void HandleOverlap(UPrimitiveComponent* Component, AActor* OtherActor, UPrimitiveComponent* OtherComponent, int32 BodyIndex, bool bFromSweep, const FHitResult& SweepResult);

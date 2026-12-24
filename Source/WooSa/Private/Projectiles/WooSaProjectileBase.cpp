@@ -130,7 +130,12 @@ void AWooSaProjectileBase::ResolveTarget(AActor* OtherActor, const FHitResult& H
         return;
     }
 
-    UAbilitySystemComponent* SourceASC =  Source->GetAbilitySystemComponent();
+    if (HitActors.Contains(Target))
+    {
+        return;
+    }
+
+    UAbilitySystemComponent* SourceASC = Source->GetAbilitySystemComponent();
     UAbilitySystemComponent* TargetASC = Target->GetAbilitySystemComponent();
 
     if (!IsValid(SourceASC) || !IsValid(TargetASC))
@@ -144,7 +149,6 @@ void AWooSaProjectileBase::ResolveTarget(AActor* OtherActor, const FHitResult& H
     }
 
     AEnemyCharacter* Enemy = Cast<AEnemyCharacter>(Source);
-
     const bool bPlayerSide = Target->IsPlayerControlled() || TargetASC->HasMatchingGameplayTag(WooSaGameplayTags::Player_Summon);
 
     if (Enemy)
@@ -162,10 +166,10 @@ void AWooSaProjectileBase::ResolveTarget(AActor* OtherActor, const FHitResult& H
         }
     }
 
-    bFinished = true;
-
     if (TargetASC->HasMatchingGameplayTag(WooSaGameplayTags::Shared_Status_Invincible))
     {
+        bFinished = true;
+
         if (Enemy && Target->IsPlayerControlled() && TargetASC->HasMatchingGameplayTag(WooSaGameplayTags::Player_Status_PerfectDodge))
         {
             Enemy->GetEnemyCombatComponent()->RegisterPerfectDodge();
@@ -181,11 +185,20 @@ void AWooSaProjectileBase::ResolveTarget(AActor* OtherActor, const FHitResult& H
 
     FGameplayEffectSpecHandle Spec = SourceASC->MakeOutgoingSpec(DamageEffect, 1.f, Context);
 
-    if (Spec.IsValid())
+    if (!Spec.IsValid())
     {
-        Spec.Data->SetSetByCallerMagnitude(WooSaGameplayTags::SetByCaller_AdditionalDamage, DamageMultiplier);
-        SourceASC->ApplyGameplayEffectSpecToTarget(*Spec.Data.Get(), TargetASC);
+        return;
     }
+
+    HitActors.Add(Target);
+
+    if (MaxHitCount > 0 && HitActors.Num() >= MaxHitCount)
+    {
+        bFinished = true;
+    }
+
+    Spec.Data->SetSetByCallerMagnitude(WooSaGameplayTags::SetByCaller_AdditionalDamage, DamageMultiplier);
+    SourceASC->ApplyGameplayEffectSpecToTarget(*Spec.Data.Get(), TargetASC);
 
     FinishImpact(Target, Hit);
 }
@@ -199,5 +212,8 @@ void AWooSaProjectileBase::FinishImpact(AActor* HitActor, const FHitResult& Hit)
 
     OnProjectileImpact(HitActor, Hit);
 
-    Destroy();
+    if (bFinished)
+    {
+        Destroy();
+    }
 }
