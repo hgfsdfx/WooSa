@@ -30,6 +30,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "TargetLock")
     AEnemyCharacter* GetCurrentTarget() const;
 
+	UFUNCTION(BlueprintPure, Category = "TargetLock")
+	FVector GetCurrentTargetLocation() const;
+
 protected:
     virtual void BeginPlay() override;
 

@@ -37,6 +37,18 @@ AEnemyCharacter* UTargetLockComponent::GetCurrentTarget() const
     return CurrentTarget.Get();
 }
 
+FVector UTargetLockComponent::GetCurrentTargetLocation() const
+{
+    AEnemyCharacter* Target = CurrentTarget.Get();
+
+    if (!IsValid(Target))
+    {
+        return FVector::ZeroVector;
+    }
+
+    return Target->GetActorLocation() + FVector(0.f, 0.f, TargetHeightOffset);
+}
+
 bool UTargetLockComponent::IsTargetLocked() const
 {
     return CurrentTarget.IsValid();
@@ -312,7 +324,7 @@ void UTargetLockComponent::UpdateCameraRotation(float DeltaTime)
         return;
     }
 
-    const FVector TargetLocation = Target->GetActorLocation() + FVector(0.f, 0.f, TargetHeightOffset);
+    const FVector TargetLocation = GetCurrentTargetLocation();
 
     FVector CameraLocation;
     FRotator CameraRotation;
