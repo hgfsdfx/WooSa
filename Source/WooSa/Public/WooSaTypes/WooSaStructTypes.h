@@ -65,3 +65,22 @@ struct FWooSaFishData : public FTableRowBase
     UPROPERTY(EditAnywhere, BlueprintReadOnly)
     int32 Price = 0;
 };
+
+// 플레이어 성장 및 재화 데이터
+USTRUCT(BlueprintType)
+struct FWooSaPlayerProgressData
+{
+    GENERATED_BODY()
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Progress")
+    int32 Gold = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Progress")
+    int32 CurrentExperience = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Progress")
+    int32 PlayerLevel = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Progress")
+    int32 TaoPower = 0;
+};
