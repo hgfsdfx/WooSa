@@ -15,6 +15,8 @@
 #include "BrainComponent.h"
 #include "WooSaGameplayTags.h"
 #include "Items/Weapons/WeaponBase.h"
+#include "GameInstance/WooSaGameInstance.h"
+#include "GameFramework/Pawn.h"
 
 AEnemyCharacter::AEnemyCharacter()
 {
@@ -314,6 +316,7 @@ void AEnemyCharacter::ResetEnemyAtRest()
         WooSaAbilitySystemComponent->RemoveLooseGameplayTag(WooSaGameplayTags::Shared_Status_Dead);
     }
 
+    bRewardGranted = false;
     SetActorHiddenInGame(false);
     SetActorEnableCollision(true);
     GetCharacterMovement()->SetMovementMode(MOVE_Walking);
@@ -343,4 +346,40 @@ void AEnemyCharacter::SetTargetLockMarkerVisible(bool bVisible)
     }
 
     TargetLockWidgetComponent->SetVisibility(bVisible);
+}
+
+void AEnemyCharacter::GrantDeathReward(AActor* Attacker)
+{
+    if (!HasAuthority() || bRewardGranted || !IsValid(Attacker))
+    {
+        return;
+    }
+
+    if (!WooSaAbilitySystemComponent || !WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Shared_Status_Dead))
+    {
+        return;
+    }
+
+    APawn* Killer = Cast<APawn>(Attacker);
+
+    if (!Killer || !Killer->IsPlayerControlled())
+    {
+        Killer = Attacker->GetInstigator();
+    }
+
+    if (!IsValid(Killer) || !Killer->IsPlayerControlled())
+    {
+        return;
+    }
+
+    UWooSaGameInstance* GI = GetGameInstance<UWooSaGameInstance>();
+
+    if (!GI)
+    {
+        return;
+    }
+
+    bRewardGranted = true;
+
+    GI->GrantKillReward(GoldReward, ExperienceReward);
 }

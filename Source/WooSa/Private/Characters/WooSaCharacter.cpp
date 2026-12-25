@@ -23,6 +23,7 @@
 #include "TimerManager.h"
 #include "Components/Targeting/TargetLockComponent.h"
 #include "Characters/EnemyCharacter.h"
+#include "GameInstance/WooSaGameInstance.h"
 
 AWooSaCharacter::AWooSaCharacter()
 {
@@ -408,9 +409,18 @@ void AWooSaCharacter::HandlePlayerDeath()
     }
 
     bIsDead = true;
+
+    if (UWooSaGameInstance* GI = GetGameInstance<UWooSaGameInstance>())
+    {
+        GI->ApplyDeathPenalty();
+    }
+
     WooSaAbilitySystemComponent->CancelAllAbilities();
+    
     StopAnimMontage();
+
     WooSaCombatComponent->ToggleWeaponCollision(false);
+
     GetCharacterMovement()->StopMovementImmediately();
     GetCharacterMovement()->DisableMovement();
 

@@ -6,6 +6,7 @@
 #include "WooSaGameplayTags.h"
 #include "AbilitySystemComponent.h"
 #include "GameFramework/Actor.h"
+#include "Characters/EnemyCharacter.h"
 
 UWooSaAttributeSet::UWooSaAttributeSet()
 {
@@ -59,7 +60,16 @@ void UWooSaAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallb
     // 사망 태그 중복 부여 방지
     if (!Data.Target.HasMatchingGameplayTag(WooSaGameplayTags::Shared_Status_Dead))
     {
+        AEnemyCharacter* DeadEnemy = Cast<AEnemyCharacter>(Data.Target.GetAvatarActor());
+        UAbilitySystemComponent* SourceASC = Data.EffectSpec.GetContext().GetOriginalInstigatorAbilitySystemComponent();
+        AActor* Attacker = IsValid(SourceASC) ? SourceASC->GetAvatarActor() : Data.EffectSpec.GetContext().GetOriginalInstigator();
+
         Data.Target.AddLooseGameplayTag(WooSaGameplayTags::Shared_Status_Dead);
+
+        if (IsValid(DeadEnemy))
+        {
+            DeadEnemy->GrantDeathReward(Attacker);
+        }
     }
 }
 
