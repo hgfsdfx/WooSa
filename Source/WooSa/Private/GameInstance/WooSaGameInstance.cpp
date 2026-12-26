@@ -22,17 +22,24 @@ bool UWooSaGameInstance::GetLastRestPoint(FName CurrentMapName, FTransform& OutT
 
 void UWooSaGameInstance::GrantKillReward(int32 GoldAmount, int32 ExperienceAmount)
 {
+    const int32 PreviousGold = PlayerProgress.Gold;
+    const float PreviousProgress = GetTotalExperienceProgress();
+
     if (GoldAmount > 0)
     {
         PlayerProgress.Gold += FMath::Min(GoldAmount, MaxGold - PlayerProgress.Gold);
     }
 
-    if (ExperienceAmount > 0 && !IsMaxLevel())
-    {
-        ProcessExperience(ExperienceAmount);
-    }
+    const int32 GainedExperience = ProcessExperience(ExperienceAmount);
+    const int32 GainedGold = PlayerProgress.Gold - PreviousGold;
+    const float NewProgress = GetTotalExperienceProgress();
 
     NotifyProgressChanged();
+
+    if (GainedGold > 0 || GainedExperience > 0)
+    {
+        OnKillRewardReceived.Broadcast(GainedGold, GainedExperience, PreviousProgress, NewProgress);
+    }
 }
 
 void UWooSaGameInstance::AddGold(int32 Amount)
@@ -94,11 +101,11 @@ float UWooSaGameInstance::GetExperiencePercent() const
     return FMath::Clamp(static_cast<float>(PlayerProgress.CurrentExperience) / RequiredExperience, 0.f, 1.f);
 }
 
-void UWooSaGameInstance::ProcessExperience(int32 Amount)
+int32 UWooSaGameInstance::ProcessExperience(int32 Amount)
 {
     if (Amount <= 0 || IsMaxLevel())
     {
-        return;
+        return 0;
     }
 
     int64 AccumulatedExperience = static_cast<int64>(PlayerProgress.CurrentExperience) + Amount;
@@ -119,12 +126,24 @@ void UWooSaGameInstance::ProcessExperience(int32 Amount)
 
     if (IsMaxLevel())
     {
+        const int32 GainedExperience = Amount - static_cast<int32>(AccumulatedExperience);
         PlayerProgress.CurrentExperience = 0;
+        return GainedExperience;
     }
-    else
+
+    PlayerProgress.CurrentExperience = static_cast<int32>(AccumulatedExperience);
+
+    return Amount;
+}
+
+float UWooSaGameInstance::GetTotalExperienceProgress() const
+{
+    if (IsMaxLevel())
     {
-        PlayerProgress.CurrentExperience = static_cast<int32>(AccumulatedExperience);
+        return static_cast<float>(MaxPlayerLevel);
     }
+
+    return static_cast<float>(PlayerProgress.PlayerLevel) + GetExperiencePercent();
 }
 
 void UWooSaGameInstance::NotifyProgressChanged()

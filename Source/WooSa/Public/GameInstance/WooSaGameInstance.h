@@ -6,6 +6,7 @@
 #include "WooSaGameInstance.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerProgressChanged, FWooSaPlayerProgressData, ProgressData);
+DECLARE_MULTICAST_DELEGATE_FourParams(FOnKillRewardReceived, int32, int32, float, float);
 
 UCLASS()
 class WOOSA_API UWooSaGameInstance : public UGameInstance
@@ -18,6 +19,8 @@ public:
 
     UPROPERTY(BlueprintAssignable, Category = "WooSa|Progress")
     FOnPlayerProgressChanged OnPlayerProgressChanged;
+
+    FOnKillRewardReceived OnKillRewardReceived;
 
     void GrantKillReward(int32 GoldAmount, int32 ExperienceAmount);
 
@@ -59,6 +62,7 @@ private:
     static constexpr int32 BaseRequiredExperience = 1000;
     static constexpr int32 ExperienceIncreasePerLevel = 100;
     static constexpr int32 TaoPowerPerLevel = 1;
-    void ProcessExperience(int32 Amount);
+    int32 ProcessExperience(int32 Amount);
+    float GetTotalExperienceProgress() const;
     void NotifyProgressChanged();
 };

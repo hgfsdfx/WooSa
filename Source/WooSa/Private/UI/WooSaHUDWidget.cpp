@@ -10,6 +10,13 @@
 #include "Components/Combat/WooSaCombatComponent.h"
 #include "GameplayEffect.h"
 #include "Items/Weapons/WooSaWeapon.h"
+#include "GameInstance/WooSaGameInstance.h"
+#include "Components/VerticalBox.h"
+#include "Components/HorizontalBox.h"
+#include "Components/ProgressBar.h"
+#include "Components/TextBlock.h"
+#include "TimerManager.h"
+#include "Engine/World.h"
 
 void UWooSaHUDWidget::NativeConstruct()
 {
@@ -21,6 +28,16 @@ void UWooSaHUDWidget::NativeConstruct()
 
         BindToPawn(PC->GetPawn());
     }
+
+    HideKillReward();
+
+    UWooSaGameInstance* GI = Cast<UWooSaGameInstance>(GetGameInstance());
+    if (GI)
+    {
+        BoundGameInstance = GI;
+        GI->OnKillRewardReceived.RemoveAll(this);
+        GI->OnKillRewardReceived.AddUObject(this,&UWooSaHUDWidget::HandleKillRewardReceived);
+    }
 }
 
 void UWooSaHUDWidget::NativeDestruct()
@@ -30,8 +47,31 @@ void UWooSaHUDWidget::NativeDestruct()
         PC->OnPossessedPawnChanged.RemoveDynamic(this, &UWooSaHUDWidget::HandlePossessedPawnChanged);
     }
 
+    if (BoundGameInstance.IsValid())
+    {
+        BoundGameInstance->OnKillRewardReceived.RemoveAll(this);
+        BoundGameInstance.Reset();
+    }
+
+    if (UWorld* World = GetWorld())
+    {
+        World->GetTimerManager().ClearTimer(RewardHideTimerHandle);
+    }
+
     UnbindAttributes();
     Super::NativeDestruct();
+}
+
+void UWooSaHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+    Super::NativeTick(MyGeometry, InDeltaTime);
+
+    if (!bRewardVisible || !bAnimatingExperience)
+    {
+        return;
+    }
+
+    UpdateExperienceAnimation(InDeltaTime);
 }
 
 AWooSaWeapon* UWooSaHUDWidget::GetHUDWeapon() const
@@ -132,4 +172,121 @@ void UWooSaHUDWidget::HandleHealthChanged(const FOnAttributeChangeData& Data)
 void UWooSaHUDWidget::HandleTalismansChanged(const FOnAttributeChangeData& Data)
 {
     UpdateTalismans(FMath::Max(0, FMath::FloorToInt(Data.NewValue)));
+}
+
+void UWooSaHUDWidget::HandleKillRewardReceived(int32 GainedGold, int32 GainedExperience, float PreviousProgress, float NewProgress)
+{
+    if (!VB_KillReward || !PB_Experience)
+    {
+        return;
+    }
+
+    if (!bRewardVisible)
+    {
+        DisplayedGoldReward = 0;
+        DisplayedExperienceReward = 0;
+        DisplayedExperienceProgress = PreviousProgress;
+        PB_Experience->SetPercent(GetDisplayedExperiencePercent(PreviousProgress));
+        VB_KillReward->SetVisibility(ESlateVisibility::HitTestInvisible);
+        bRewardVisible = true;
+    }
+
+    DisplayedGoldReward += GainedGold;
+    DisplayedExperienceReward += GainedExperience;
+
+    RefreshRewardText();
+
+    StartExperienceProgress = DisplayedExperienceProgress;
+    TargetExperienceProgress = NewProgress;
+    ExperienceAnimationElapsed = 0.f;
+    bAnimatingExperience = TargetExperienceProgress > StartExperienceProgress;
+
+    if (UWorld* World = GetWorld())
+    {
+        World->GetTimerManager().SetTimer(RewardHideTimerHandle, this, &UWooSaHUDWidget::HideKillReward, RewardDisplayTime, false);
+    }
+}
+
+void UWooSaHUDWidget::RefreshRewardText()
+{
+    if (!TXT_GoldReward || !TXT_ExperienceReward || !HB_GoldReward)
+    {
+        return;
+    }
+
+    if (DisplayedExperienceReward > 0)
+    {
+        TXT_ExperienceReward->SetVisibility(ESlateVisibility::HitTestInvisible);
+        TXT_ExperienceReward->SetText(FText::FromString(FString::Printf(TEXT("+%d"), DisplayedExperienceReward)));
+    }
+    else
+    {
+        TXT_ExperienceReward->SetVisibility(ESlateVisibility::Collapsed);
+    }
+
+    if (DisplayedGoldReward > 0)
+    {
+        HB_GoldReward->SetVisibility(ESlateVisibility::HitTestInvisible);
+        TXT_GoldReward->SetText(FText::FromString( FString::Printf(TEXT("+%d"), DisplayedGoldReward)));
+    }
+    else
+    {
+        HB_GoldReward->SetVisibility(ESlateVisibility::Collapsed);
+    }
+}
+
+void UWooSaHUDWidget::UpdateExperienceAnimation(float DeltaTime)
+{
+    if (!PB_Experience)
+    {
+        return;
+    }
+
+    ExperienceAnimationElapsed += DeltaTime;
+
+    const float Alpha = FMath::Clamp(ExperienceAnimationElapsed / FMath::Max(ExperienceAnimationDuration, 0.01f), 0.f, 1.f);
+
+    DisplayedExperienceProgress = FMath::InterpEaseOut(StartExperienceProgress, TargetExperienceProgress, Alpha, 2.f);
+
+    PB_Experience->SetPercent(GetDisplayedExperiencePercent( DisplayedExperienceProgress));
+
+    if (Alpha >= 1.f)
+    {
+        DisplayedExperienceProgress = TargetExperienceProgress;
+        bAnimatingExperience = false;
+    }
+}
+
+float UWooSaHUDWidget::GetDisplayedExperiencePercent(float Progress) const
+{
+    if (BoundGameInstance.IsValid() && BoundGameInstance->IsMaxLevel())
+    {
+        const int32 MaxLevel = BoundGameInstance->GetPlayerProgress().PlayerLevel;
+
+        if (Progress >= static_cast<float>(MaxLevel))
+        {
+            return 1.f;
+        }
+    }
+
+    return FMath::Frac(Progress);
+}
+
+void UWooSaHUDWidget::HideKillReward()
+{
+    if (VB_KillReward)
+    {
+        VB_KillReward->SetVisibility( ESlateVisibility::Collapsed);
+    }
+
+    DisplayedGoldReward = 0;
+    DisplayedExperienceReward = 0;
+
+    bRewardVisible = false;
+    bAnimatingExperience = false;
+
+    ExperienceAnimationElapsed = 0.f;
+    StartExperienceProgress = 0.f;
+    TargetExperienceProgress = 0.f;
+    DisplayedExperienceProgress = 0.f;
 }
