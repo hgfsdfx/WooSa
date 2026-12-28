@@ -35,8 +35,16 @@ protected:
 
     bool bFishSpawned = false;
 
+    double SwimTime = 0.0;
+    double SwimWidth = 0.0;
+    double SwimCenterX = 0.0;
+
+    double SwimSpeed = 120.0;
+
+    double GetFishX(double AtTime, bool& bOutMovingRight) const;
+
     float SwingTime = 0.f;
-    float SwingSpeed = 2.f;
+    float SwingSpeed = 1.5f;
     float MaxSwingAngle = 45.f;
 
     bool bIsFiring = false;
