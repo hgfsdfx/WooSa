@@ -2,6 +2,7 @@
 
 #include "GameplayTagContainer.h"
 #include "Engine/DataTable.h"
+#include "Engine/DataTable.h"
 #include "WooSaStructTypes.generated.h"
 
 class UWooSaGameplayAbility;
@@ -83,4 +84,38 @@ struct FWooSaPlayerProgressData
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Progress")
     int32 TaoPower = 0;
+};
+
+UENUM(BlueprintType)
+enum class EWooSaUpgradeType : uint8
+{
+    AttackPower    UMETA(DisplayName = "Attack Power"),
+    DefensePower   UMETA(DisplayName = "Defense Power"),
+    MaxHealth      UMETA(DisplayName = "Max Health"),
+    MaxTalismans   UMETA(DisplayName = "Max Talismans"),
+    Skill          UMETA(DisplayName = "Skill")
+};
+
+USTRUCT(BlueprintType)
+struct WOOSA_API FWooSaUpgradeData : public FTableRowBase
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Upgrade")
+    FText UpgradeName;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Upgrade")
+    EWooSaUpgradeType UpgradeType = EWooSaUpgradeType::Skill;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Upgrade", meta = (ClampMin = "1"))
+    int32 MaxLevel = 1;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Upgrade", meta = (ClampMin = "1"))
+    int32 TaoPowerCost = 1;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Upgrade")
+    TArray<FName> RequiredUpgrades;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Upgrade")
+    FName StatCurveRow = NAME_None;
 };

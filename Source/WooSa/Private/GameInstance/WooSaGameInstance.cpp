@@ -1,4 +1,22 @@
 #include "GameInstance/WooSaGameInstance.h"
+#include "Engine/DataTable.h"
+#include "Engine/CurveTable.h"
+#include "UObject/ConstructorHelpers.h"
+
+UWooSaGameInstance::UWooSaGameInstance()
+{
+    static ConstructorHelpers::FObjectFinder<UDataTable> UpgradeTableFinder(TEXT("/Game/PlayerCharacter/Upgrade/DT_WooSaUpgrade.DT_WooSaUpgrade"));
+    if (UpgradeTableFinder.Succeeded())
+    {
+        UpgradeDataTable = UpgradeTableFinder.Object;
+    }
+
+    static ConstructorHelpers::FObjectFinder<UCurveTable> StatusTableFinder(TEXT("/Game/PlayerCharacter/GameplayEffect/CT_WooSaStatus.CT_WooSaStatus"));
+    if (StatusTableFinder.Succeeded())
+    {
+        StatusCurveTable = StatusTableFinder.Object;
+    }
+}
 
 void UWooSaGameInstance::SetLastRestPoint(FName InMapName, const FTransform& InTransform)
 {
@@ -99,6 +117,115 @@ float UWooSaGameInstance::GetExperiencePercent() const
     }
 
     return FMath::Clamp(static_cast<float>(PlayerProgress.CurrentExperience) / RequiredExperience, 0.f, 1.f);
+}
+
+int32 UWooSaGameInstance::GetUpgradeLevel(FName UpgradeID) const
+{
+    return UpgradeLevels.FindRef(UpgradeID);
+}
+
+bool UWooSaGameInstance::GetUpgradeData(FName UpgradeID, FWooSaUpgradeData& OutData) const
+{
+    OutData = FWooSaUpgradeData{};
+
+    if (!UpgradeDataTable || UpgradeID.IsNone())
+    {
+        return false;
+    }
+
+    const FWooSaUpgradeData* UpgradeData = UpgradeDataTable->FindRow<FWooSaUpgradeData>(UpgradeID, TEXT("GetUpgradeData"), false);
+    if (!UpgradeData)
+    {
+        return false;
+    }
+
+    OutData = *UpgradeData;
+
+    return true;
+}
+
+bool UWooSaGameInstance::AreUpgradeRequirementsMet(FName UpgradeID) const
+{
+    FWooSaUpgradeData UpgradeData;
+
+    if (!GetUpgradeData(UpgradeID, UpgradeData))
+    {
+        return false;
+    }
+
+    for (const FName& RequiredID : UpgradeData.RequiredUpgrades)
+    {
+        FWooSaUpgradeData RequiredData;
+
+        if (!GetUpgradeData(RequiredID, RequiredData))
+        {
+            return false;
+        }
+
+        if (GetUpgradeLevel(RequiredID) < RequiredData.MaxLevel)
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+bool UWooSaGameInstance::CanUpgrade(FName UpgradeID) const
+{
+    FWooSaUpgradeData UpgradeData;
+
+    if (!GetUpgradeData(UpgradeID, UpgradeData))
+    {
+        return false;
+    }
+
+    if (UpgradeData.MaxLevel <= 0 || UpgradeData.TaoPowerCost <= 0)
+    {
+        return false;
+    }
+
+    if (GetUpgradeLevel(UpgradeID) >= UpgradeData.MaxLevel)
+    {
+        return false;
+    }
+
+    if (PlayerProgress.TaoPower < UpgradeData.TaoPowerCost)
+    {
+        return false;
+    }
+
+    if (!AreUpgradeRequirementsMet(UpgradeID))
+    {
+        return false;
+    }
+
+    return true;
+}
+
+bool UWooSaGameInstance::TryUpgrade(FName UpgradeID)
+{
+    if (!CanUpgrade(UpgradeID))
+    {
+        return false;
+    }
+
+    FWooSaUpgradeData UpgradeData;
+
+    if (!GetUpgradeData(UpgradeID, UpgradeData))
+    {
+        return false;
+    }
+
+    PlayerProgress.TaoPower -= UpgradeData.TaoPowerCost;
+
+    int32& CurrentLevel = UpgradeLevels.FindOrAdd(UpgradeID);
+
+    ++CurrentLevel;
+
+    NotifyProgressChanged();
+
+    return true;
 }
 
 int32 UWooSaGameInstance::ProcessExperience(int32 Amount)
