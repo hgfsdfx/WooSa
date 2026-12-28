@@ -4,6 +4,7 @@
 #include "AbilitySystem/Abilities/WooSaCharacterGameplayAbility.h"
 #include "WooSaFishingAbility.generated.h"
 
+
 UCLASS()
 class WOOSA_API UWooSaFishingAbility : public UWooSaCharacterGameplayAbility
 {
@@ -23,6 +24,15 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "Fishing")
     TSubclassOf<AActor> FishingRodClass;
 
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Fishing")
+    TObjectPtr<class UAnimMontage> FishingMontage;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Fishing")
+    TObjectPtr<class UAnimMontage> FishingRodMontage;
+
+    UFUNCTION(BlueprintImplementableEvent, Category = "Fishing")
+    void OnFishingStarted();
+
     UPROPERTY(Transient)
     TObjectPtr<AActor> FishingRod;
 
@@ -40,4 +50,6 @@ protected:
 
     void CatchFish();
     void FinishFishing(bool bSuccess);
+    void CleanupFishing(class AWooSaCharacter* Character);
+    bool bIsReeling = false;
 };

@@ -14,6 +14,8 @@
 #include "AbilitySystemComponent.h"
 #include "UI/WooSaFishingMinigame.h"
 #include "GameFramework/PlayerController.h"
+#include "Animation/AnimMontage.h"
+#include "Animation/AnimInstance.h"
 
 UWooSaFishingAbility::UWooSaFishingAbility()
 {
@@ -26,6 +28,11 @@ void UWooSaFishingAbility::ActivateAbility(
     const FGameplayAbilityActivationInfo ActivationInfo,
     const FGameplayEventData* TriggerEventData)
 {
+    if (bIsReeling)
+    {
+        EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
+        return;
+    }
     AWooSaCharacter* Character = GetWooSaCharacterFromActorInfo();
     if (Character && IsValid(FishingRod))
     {
@@ -79,10 +86,9 @@ void UWooSaFishingAbility::ActivateAbility(
     FishingRod = Character->GetWorld()->SpawnActor<AActor>(FishingRodClass); 
     if (FishingRod)
     {
-        if (!FishingRod->AttachToComponent(
-            Character->GetMesh(),
+        if (!FishingRod->AttachToComponent(Character->GetMesh(),
             FAttachmentTransformRules::SnapToTargetIncludingScale,
-            TEXT("FishingRodSocket")))
+            NAME_None))
         {
             FishingRod->Destroy();
             FishingRod = nullptr;
@@ -95,6 +101,34 @@ void UWooSaFishingAbility::ActivateAbility(
         Character->GetCharacterMovement()->DisableMovement();
         Character->GetAbilitySystemComponent()->AddLooseGameplayTag(
         WooSaGameplayTags::Player_Status_Fishing);
+        OnFishingStarted();
+
+        USkeletalMeshComponent* RodMesh =
+        FishingRod->FindComponentByClass<USkeletalMeshComponent>();
+
+        if (RodMesh && FishingMontage && FishingRodMontage)
+        {
+            UAnimInstance* CharacterAnimInstance =
+                Character->GetMesh()->GetAnimInstance();
+
+            UAnimInstance* RodAnimInstance =
+                RodMesh->GetAnimInstance();
+
+            if (CharacterAnimInstance && RodAnimInstance &&
+                CharacterAnimInstance->Montage_IsPlaying(FishingMontage))
+            {
+                const float PlayResult =
+                    RodAnimInstance->Montage_Play(
+                        FishingRodMontage,
+                        1.f);
+
+                if (PlayResult > 0.f)
+                {
+                    RodAnimInstance->MontageSync_Follow(FishingRodMontage, CharacterAnimInstance, FishingMontage);
+                }
+            }
+        }
+        
         AWooSaWeapon* Weapon =
             Character->GetWooSaCombatComponent()->GetWooSaCurrentEquippedWeapon();
 
@@ -143,8 +177,7 @@ void UWooSaFishingAbility::ActivateAbility(
                 WeakAbility->OnFishBite();
             }
         }),
-        FMath::FRandRange(2.f, 7.f),
-        false);
+        2.23f + FMath::FRandRange(2.f, 7.f), false);
 
     }
 
@@ -206,6 +239,23 @@ void UWooSaFishingAbility::OnFishBite()
 
     bFishBitten = true;
 
+    AWooSaCharacter* Character = Cast<AWooSaCharacter> (FishingRod->GetAttachParentActor());
+
+    if (Character && FishingMontage)
+    {
+        UAnimInstance* AnimInstance =
+            Character->GetMesh()->GetAnimInstance();
+
+        if (AnimInstance &&
+            AnimInstance->Montage_IsPlaying(FishingMontage) &&
+            FishingMontage->GetSectionIndex(TEXT("Bite")) != INDEX_NONE)
+        {
+            AnimInstance->Montage_JumpToSection(
+                TEXT("Bite"),
+                FishingMontage);
+        }
+    }
+
     if (FishingIndicator.IsValid())
     {
         FishingIndicator->SetVisibility(true);
@@ -214,9 +264,7 @@ void UWooSaFishingAbility::OnFishBite()
 
 void UWooSaFishingAbility::FinishFishing(bool bSuccess)
 {
-    AWooSaCharacter* Character = FishingMinigame
-        ? Cast<AWooSaCharacter>(FishingMinigame->GetOwningPlayerPawn())
-        : nullptr;
+    AWooSaCharacter* Character = FishingMinigame ? Cast<AWooSaCharacter>(FishingMinigame->GetOwningPlayerPawn()) : nullptr;
 
     if (bSuccess)
     {
@@ -236,6 +284,42 @@ void UWooSaFishingAbility::FinishFishing(bool bSuccess)
         FishingIndicator->SetVisibility(false);
     }
 
+    if (Character && FishingMontage)
+    {
+        UAnimInstance* AnimInstance = Character->GetMesh()->GetAnimInstance();
+
+        if (AnimInstance && AnimInstance->Montage_IsPlaying(FishingMontage) && FishingMontage->GetSectionIndex(TEXT("Reel")) != INDEX_NONE)
+        {
+            bIsReeling = true;
+            TWeakObjectPtr<AWooSaCharacter> WeakCharacter = Character;
+            FOnMontageBlendingOutStarted BlendOutDelegate;
+
+            BlendOutDelegate.BindWeakLambda(this,[this](UAnimMontage* Montage, bool bInterrupted)
+            {
+                 if (IsValid(FishingRod))
+                 {
+                    FishingRod->SetActorHiddenInGame(true);
+                 }
+            });
+
+            AnimInstance->Montage_SetBlendingOutDelegate(BlendOutDelegate, FishingMontage);
+            FOnMontageEnded EndDelegate;
+
+            EndDelegate.BindWeakLambda(this, [this, WeakCharacter](UAnimMontage* Montage, bool bInterrupted) {CleanupFishing(WeakCharacter.Get());});
+            AnimInstance->Montage_SetEndDelegate(EndDelegate, FishingMontage);
+            AnimInstance->Montage_JumpToSection(TEXT("Reel"), FishingMontage);
+
+            return;
+        }
+    }
+
+    CleanupFishing(Character);
+}
+
+void UWooSaFishingAbility::CleanupFishing(AWooSaCharacter* Character)
+{
+    bIsReeling = false;
+
     if (IsValid(FishingRod))
     {
         FishingRod->Destroy();
@@ -246,11 +330,9 @@ void UWooSaFishingAbility::FinishFishing(bool bSuccess)
     {
         Character->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 
-        Character->GetAbilitySystemComponent()->RemoveLooseGameplayTag(
-            WooSaGameplayTags::Player_Status_Fishing);
+        Character->GetAbilitySystemComponent()->RemoveLooseGameplayTag(WooSaGameplayTags::Player_Status_Fishing);
 
-        AWooSaWeapon* Weapon =
-            Character->GetWooSaCombatComponent()->GetWooSaCurrentEquippedWeapon();
+        AWooSaWeapon* Weapon = Character->GetWooSaCombatComponent() ->GetWooSaCurrentEquippedWeapon();
 
         if (IsValid(Weapon))
         {
