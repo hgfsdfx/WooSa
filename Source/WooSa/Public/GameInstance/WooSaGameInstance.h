@@ -65,6 +65,8 @@ public:
     UFUNCTION(BlueprintCallable, Category = "WooSa|Upgrade")
     bool TryUpgrade(FName UpgradeID);
 
+    bool GetUpgradeStatValue(FName UpgradeID, int32 UpgradeLevel, float& OutValue) const;
+
 private:
     UPROPERTY(Transient)
     FName LastRestMapName = NAME_None;

@@ -228,6 +228,40 @@ bool UWooSaGameInstance::TryUpgrade(FName UpgradeID)
     return true;
 }
 
+bool UWooSaGameInstance::GetUpgradeStatValue(FName UpgradeID, int32 UpgradeLevel, float& OutValue) const
+{
+    OutValue = 0.f;
+
+    if (!StatusCurveTable)
+    {
+        return false;
+    }
+
+    FWooSaUpgradeData UpgradeData;
+
+    if (!GetUpgradeData(UpgradeID, UpgradeData))
+    {
+        return false;
+    }
+
+    if (UpgradeData.UpgradeType == EWooSaUpgradeType::Skill || UpgradeData.StatCurveRow.IsNone() || UpgradeLevel < 0 || UpgradeLevel > UpgradeData.MaxLevel)
+    {
+        return false;
+    }
+
+    const FRealCurve* Curve = StatusCurveTable->FindCurve(UpgradeData.StatCurveRow, TEXT("GetUpgradeStatValue"), false);
+    if (!Curve)
+    {
+        return false;
+    }
+
+    const float CurveLevel = static_cast<float>(UpgradeLevel + 1);
+
+    OutValue = Curve->Eval(CurveLevel);
+
+    return FMath::IsFinite(OutValue);
+}
+
 int32 UWooSaGameInstance::ProcessExperience(int32 Amount)
 {
     if (Amount <= 0 || IsMaxLevel())
