@@ -2,6 +2,10 @@
 #include "Engine/DataTable.h"
 #include "Engine/CurveTable.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Characters/WooSaCharacter.h"
+#include "AbilitySystem/WooSaAbilitySystemComponent.h"
+#include "AbilitySystem/WooSaAttributeSet.h"
+#include "Kismet/GameplayStatics.h"
 
 UWooSaGameInstance::UWooSaGameInstance()
 {
@@ -211,17 +215,32 @@ bool UWooSaGameInstance::TryUpgrade(FName UpgradeID)
     }
 
     FWooSaUpgradeData UpgradeData;
-
     if (!GetUpgradeData(UpgradeID, UpgradeData))
     {
         return false;
     }
 
+    const int32 CurrentLevel = GetUpgradeLevel(UpgradeID);
+    const int32 NextLevel = CurrentLevel + 1;
+
+    if (UpgradeData.UpgradeType != EWooSaUpgradeType::Skill)
+    {
+        AWooSaCharacter* PlayerCharacter = Cast<AWooSaCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
+
+        if (!IsValid(PlayerCharacter))
+        {
+            return false;
+        }
+
+        if (!ApplyStatUpgrade(PlayerCharacter, UpgradeID, NextLevel, false))
+        {
+            return false;
+        }
+    }
+
     PlayerProgress.TaoPower -= UpgradeData.TaoPowerCost;
 
-    int32& CurrentLevel = UpgradeLevels.FindOrAdd(UpgradeID);
-
-    ++CurrentLevel;
+    UpgradeLevels.Add(UpgradeID, NextLevel);
 
     NotifyProgressChanged();
 
@@ -260,6 +279,127 @@ bool UWooSaGameInstance::GetUpgradeStatValue(FName UpgradeID, int32 UpgradeLevel
     OutValue = Curve->Eval(CurveLevel);
 
     return FMath::IsFinite(OutValue);
+}
+
+void UWooSaGameInstance::ApplyAllStatUpgrades(AWooSaCharacter* TargetCharacter) const
+{
+    if (!IsValid(TargetCharacter) || !TargetCharacter->IsPlayerControlled())
+    {
+        return;
+    }
+
+    for (const TPair<FName, int32>& Pair : UpgradeLevels)
+    {
+        const FName UpgradeID = Pair.Key;
+        const int32 UpgradeLevel = Pair.Value;
+
+        if (UpgradeLevel <= 0)
+        {
+            continue;
+        }
+
+        FWooSaUpgradeData UpgradeData;
+
+        if (!GetUpgradeData(UpgradeID, UpgradeData))
+        {
+            continue;
+        }
+
+        if (UpgradeData.UpgradeType == EWooSaUpgradeType::Skill)
+        {
+            continue;
+        }
+
+        ApplyStatUpgrade(TargetCharacter, UpgradeID, UpgradeLevel, true);
+    }
+}
+
+bool UWooSaGameInstance::ApplyStatUpgrade(AWooSaCharacter* TargetCharacter, FName UpgradeID, int32 UpgradeLevel, bool bRestoreToFull) const
+{
+    if (!IsValid(TargetCharacter) || !TargetCharacter->IsPlayerControlled())
+    {
+        return false;
+    }
+
+    UWooSaAbilitySystemComponent* ASC = TargetCharacter->GetWooSaAbilitySystemComponent();
+    UWooSaAttributeSet* AttributeSet = TargetCharacter->GetWooSaAttributeSet();
+
+    if (!IsValid(ASC) || !IsValid(AttributeSet))
+    {
+        return false;
+    }
+
+    FWooSaUpgradeData UpgradeData;
+    if (!GetUpgradeData(UpgradeID, UpgradeData))
+    {
+        return false;
+    }
+
+    if (UpgradeData.UpgradeType == EWooSaUpgradeType::Skill)
+    {
+        return false;
+    }
+
+    float NewStatValue = 0.f;
+
+    if (!GetUpgradeStatValue(UpgradeID, UpgradeLevel, NewStatValue))
+    {
+        return false;
+    }
+
+    switch (UpgradeData.UpgradeType)
+    {
+    case EWooSaUpgradeType::AttackPower:
+    {
+        ASC->SetNumericAttributeBase(UWooSaAttributeSet::GetAttackPowerAttribute(), NewStatValue);
+        break;
+    }
+
+    case EWooSaUpgradeType::DefensePower:
+    {
+        ASC->SetNumericAttributeBase(UWooSaAttributeSet::GetDefensePowerAttribute(), NewStatValue);
+        break;
+    }
+
+    case EWooSaUpgradeType::MaxHealth:
+    {
+        const float OldMaxHealth = AttributeSet->GetMaxHealth();
+        const float OldCurrentHealth = AttributeSet->GetCurrentHealth();
+
+        ASC->SetNumericAttributeBase(UWooSaAttributeSet::GetMaxHealthAttribute(), NewStatValue);
+
+        const float NewMaxHealth = AttributeSet->GetMaxHealth();
+        const float HealthIncrease = NewMaxHealth - OldMaxHealth;
+
+        const float NewCurrentHealth = bRestoreToFull ? NewMaxHealth : FMath::Clamp(OldCurrentHealth + HealthIncrease, 0.f, NewMaxHealth);
+
+        ASC->SetNumericAttributeBase(UWooSaAttributeSet::GetCurrentHealthAttribute(), NewCurrentHealth);
+
+        break;
+    }
+
+    case EWooSaUpgradeType::MaxTalismans:
+    {
+        const float OldMaxTalismans = AttributeSet->GetMaxTalismans();
+        const float OldCurrentTalismans = AttributeSet->GetCurrentTalismans();
+
+        ASC->SetNumericAttributeBase(UWooSaAttributeSet::GetMaxTalismansAttribute(), NewStatValue);
+
+        const float NewMaxTalismans = AttributeSet->GetMaxTalismans();
+        const float TalismansIncrease = NewMaxTalismans - OldMaxTalismans;
+
+        const float NewCurrentTalismans = bRestoreToFull ? NewMaxTalismans : FMath::Clamp(OldCurrentTalismans + TalismansIncrease, 0.f, NewMaxTalismans);
+
+        ASC->SetNumericAttributeBase(UWooSaAttributeSet::GetCurrentTalismansAttribute(), NewCurrentTalismans);
+
+        break;
+    }
+
+    default:
+        return false;
+    }
+
+    return true;
 }
 
 int32 UWooSaGameInstance::ProcessExperience(int32 Amount)

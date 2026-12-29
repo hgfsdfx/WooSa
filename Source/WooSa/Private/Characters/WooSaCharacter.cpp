@@ -72,9 +72,9 @@ void AWooSaCharacter::BeginPlay()
 
 void AWooSaCharacter::PossessedBy(AController* NewController)
 {
-	Super::PossessedBy(NewController);
+    Super::PossessedBy(NewController);
 
- 	if (bCharacterDataInitialized || CharacterInitData.IsNull())
+    if (bCharacterDataInitialized || CharacterInitData.IsNull())
     {
         return;
     }
@@ -84,6 +84,14 @@ void AWooSaCharacter::PossessedBy(AController* NewController)
         bCharacterDataInitialized = true;
 
         LoadedData->GiveToAbilitySystemComponent(WooSaAbilitySystemComponent);
+
+        if (IsPlayerControlled())
+        {
+            if (UWooSaGameInstance* GI = GetGameInstance<UWooSaGameInstance>())
+            {
+                GI->ApplyAllStatUpgrades(this);
+            }
+        }
     }
 }
 

@@ -67,6 +67,8 @@ public:
 
     bool GetUpgradeStatValue(FName UpgradeID, int32 UpgradeLevel, float& OutValue) const;
 
+    void ApplyAllStatUpgrades(AWooSaCharacter* TargetCharacter) const;
+
 private:
     UPROPERTY(Transient)
     FName LastRestMapName = NAME_None;
@@ -88,6 +90,8 @@ private:
 
     UPROPERTY()
     TObjectPtr<UCurveTable> StatusCurveTable;
+
+    bool ApplyStatUpgrade(AWooSaCharacter* TargetCharacter, FName UpgradeID, int32 UpgradeLevel, bool bRestoreToFull) const;
     
     static constexpr int32 MaxPlayerLevel = 35;
     static constexpr int32 MaxGold = 999999;
