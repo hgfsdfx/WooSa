@@ -8,6 +8,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "WooSaTypes/WooSaStructTypes.h"
 #include "Engine/Engine.h"
+#include "Engine/DataTable.h"
 #include "TimerManager.h"
 #include "Components/SceneComponent.h"
 #include "WooSaGameplayTags.h"
@@ -75,6 +76,7 @@ void UWooSaFishingAbility::ActivateAbility(
         EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
         return;
     }
+
     FHitResult Hit;
 
     if (!Character || !FishingRodClass || !Character->FindFishingWater(Hit))
@@ -83,7 +85,29 @@ void UWooSaFishingAbility::ActivateAbility(
         return;
     }
 
+    const AActor* Water = Hit.GetActor();
+    UDataTable* SelectedTable = nullptr;
+    int32 MatchCount = 0;
+
+    for (const auto& Entry : FishTablesByVillage)
+    {
+        if (Entry.Key != TEXT("FishingWater") && Water->ActorHasTag(Entry.Key))
+        {
+            SelectedTable = Entry.Value.Get();
+            ++MatchCount;
+        }
+    }
+
+    if (MatchCount != 1 || !IsValid(SelectedTable) || SelectedTable->GetRowStruct() != FWooSaFishData::StaticStruct())
+    {
+        UE_LOG(LogTemp, Warning, TEXT("마을 데이터 설정 오류"));
+
+        EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
+        return;
+    }
+
     FishingRod = Character->GetWorld()->SpawnActor<AActor>(FishingRodClass); 
+    
     if (FishingRod)
     {
         if (!FishingRod->AttachToComponent(Character->GetMesh(),
@@ -97,6 +121,7 @@ void UWooSaFishingAbility::ActivateAbility(
 
     if (IsValid(FishingRod))
     {
+        ActiveFishDataTable = SelectedTable;
         Character->GetCharacterMovement()->StopMovementImmediately();
         Character->GetCharacterMovement()->DisableMovement();
         Character->GetAbilitySystemComponent()->AddLooseGameplayTag(
@@ -186,14 +211,15 @@ void UWooSaFishingAbility::ActivateAbility(
 
 void UWooSaFishingAbility::CatchFish()
 {
-    if (!FishDataTable)
+    if (!IsValid(ActiveFishDataTable))
     {
         return;
     }
 
     TArray<FWooSaFishData*> FishList;
 
-    FishDataTable->GetAllRows<FWooSaFishData>(TEXT("Fishing"), FishList);
+    ActiveFishDataTable->GetAllRows<FWooSaFishData>(TEXT("Fishing"), FishList);
+
     int32 TotalChance = 0;
 
     for (const FWooSaFishData* Fish : FishList)
@@ -318,6 +344,7 @@ void UWooSaFishingAbility::FinishFishing(bool bSuccess)
 
 void UWooSaFishingAbility::CleanupFishing(AWooSaCharacter* Character)
 {
+    ActiveFishDataTable = nullptr;
     bIsReeling = false;
 
     if (IsValid(FishingRod))

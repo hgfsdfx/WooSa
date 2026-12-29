@@ -117,6 +117,11 @@ void AWooSaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 
 void AWooSaCharacter::Input_Move(const FInputActionValue& InputActionValue)
 {	
+    if (IsFishing())
+    {
+        return;
+    }
+
     if (!Controller)
     {
         return;
@@ -177,6 +182,11 @@ void AWooSaCharacter::Input_Look(const FInputActionValue& InputActionValue)
 
 void AWooSaCharacter::Input_Jump(const FInputActionValue& InputActionValue)
 {
+    if (IsFishing())
+    {
+        return;
+    }
+
     if (Controller && Controller->IsMoveInputIgnored())
     {
         return;
@@ -192,6 +202,11 @@ void AWooSaCharacter::Input_StopJumping(const FInputActionValue& InputActionValu
 
 void AWooSaCharacter::Input_Sprint(const FInputActionValue& InputActionValue)
 {
+    if (IsFishing())
+    {
+        return;
+    }
+
 	if (Controller && Controller->IsMoveInputIgnored())
     {
         return;
@@ -216,6 +231,7 @@ void AWooSaCharacter::Input_Interact(const FInputActionValue& InputActionValue)
     }
 
     const bool bFishing = WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Player_Status_Fishing);
+
     if (!bFishing)
     {
         if (AActor* Target = FindInteractionTarget())
@@ -308,6 +324,11 @@ AActor* AWooSaCharacter::FindInteractionTarget() const
 
 void AWooSaCharacter::Input_AbilityInputPressed(FGameplayTag InInputTag)
 {
+    if (IsFishing())
+    {
+        return;
+    }
+
 	WooSaAbilitySystemComponent->OnAbilityInputPressed(InInputTag);
 }
 
@@ -357,8 +378,7 @@ void AWooSaCharacter::Tick(float DeltaSeconds)
         return;
     }
 
-    if (FishingAbilityClass && !WooSaAbilitySystemComponent->HasMatchingGameplayTag(WooSaGameplayTags::Player_Status_Fishing)
-        && FindFishingWater(Hit) && !FindInteractionTarget())
+    if (FishingAbilityClass && !IsFishing() && FindFishingWater(Hit) && !FindInteractionTarget())
     {
         GEngine->AddOnScreenDebugMessage(1001, 0.1f, FColor::Cyan, TEXT("F 낚시"));
     }
@@ -446,6 +466,11 @@ void AWooSaCharacter::RespawnPlayer()
 
 bool AWooSaCharacter::FindFishingWater(FHitResult& OutHit) const
 {
+    if (bPressedJump || !GetCharacterMovement()->IsMovingOnGround())
+    {
+        return false;
+    }
+
     const FVector Start = GetActorLocation();
     const FVector End = Start + GetActorForwardVector() * 300.f - FVector(0.f, 0.f, 150.f);
 
@@ -462,4 +487,11 @@ bool AWooSaCharacter::FindFishingWater(FHitResult& OutHit) const
 
     const AActor* Target = OutHit.GetActor();
     return Target && Target->ActorHasTag(TEXT("FishingWater"));
+}
+
+bool AWooSaCharacter::IsFishing() const
+{
+    return IsValid(WooSaAbilitySystemComponent) &&
+        WooSaAbilitySystemComponent->HasMatchingGameplayTag(
+            WooSaGameplayTags::Player_Status_Fishing);
 }

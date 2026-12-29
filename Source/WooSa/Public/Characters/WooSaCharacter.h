@@ -115,6 +115,9 @@ private:
 
 public:
 	bool FindFishingWater(FHitResult& OutHit) const;
+	UFUNCTION(BlueprintPure, Category = "Fishing")
+	
+    bool IsFishing() const;
 	FORCEINLINE UWooSaCombatComponent* GetWooSaCombatComponent() const { return WooSaCombatComponent; }
 
 	bool RestoreAtRestPoint();

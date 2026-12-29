@@ -37,7 +37,10 @@ protected:
     TObjectPtr<AActor> FishingRod;
 
     UPROPERTY(EditDefaultsOnly, Category = "Fishing")
-    TObjectPtr<class UDataTable> FishDataTable;
+    TMap<FName, TObjectPtr<class UDataTable>> FishTablesByVillage;
+    
+    UPROPERTY(Transient)
+    TObjectPtr<UDataTable> ActiveFishDataTable;
 
     UPROPERTY(Transient)
     TMap<FString, int32> CaughtFish;
