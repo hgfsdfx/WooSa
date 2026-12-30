@@ -9,6 +9,7 @@
 #include "NavigationSystem.h"
 #include "AbilitySystemComponent.h"
 #include "WooSaGameplayTags.h"
+#include "GameInstance/WooSaGameInstance.h"
 
 TArray<ABaseCharacter*> UWooSaCloneSummonAbility::SpawnClones(TSubclassOf<ABaseCharacter> CloneClass,int32 NumToSpawn,float SpawnRadius)
 {
@@ -76,4 +77,43 @@ TArray<ABaseCharacter*> UWooSaCloneSummonAbility::SpawnClones(TSubclassOf<ABaseC
     }
 
     return SpawnedClones;
+}
+
+float UWooSaCloneSummonAbility::GetCloneStatRatio() const
+{
+    return HasCloneUpgrade(TEXT("Clone.StatIncrease")) ? UpgradedStatRatio : BaseStatRatio;
+}
+
+float UWooSaCloneSummonAbility::GetCloneDuration() const
+{
+    return HasCloneUpgrade(TEXT("Clone.Duration")) ? UpgradedDuration : BaseDuration;
+}
+
+int32 UWooSaCloneSummonAbility::GetCloneCount() const
+{
+    return HasCloneUpgrade(TEXT("Clone.AdditionalClone")) ? UpgradedCloneCount : BaseCloneCount;
+}
+
+bool UWooSaCloneSummonAbility::IsCloneExplosionUnlocked() const
+{
+    return HasCloneUpgrade(TEXT("Clone.Explosion"));
+}
+
+bool UWooSaCloneSummonAbility::HasCloneUpgrade(FName UpgradeID) const
+{
+    const AActor* AvatarActor = GetAvatarActorFromActorInfo();
+
+    if (!IsValid(AvatarActor))
+    {
+        return false;
+    }
+
+    const UWooSaGameInstance* GI = AvatarActor->GetGameInstance<UWooSaGameInstance>();
+
+    if (!IsValid(GI))
+    {
+        return false;
+    }
+
+    return GI->GetUpgradeLevel(UpgradeID) > 0;
 }
