@@ -21,6 +21,7 @@ public:
     AWooSaProjectileBase();
 
 protected:
+    virtual void OnConstruction(const FTransform& Transform) override;
     virtual void BeginPlay() override;
     virtual void LifeSpanExpired() override;
 
@@ -62,8 +63,15 @@ protected:
 
 #pragma region Pierce
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projectile|Pierce", meta = (ClampMin = "0"))
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Projectile|Pierce", meta = (ClampMin = "0", ExposeOnSpawn = "true"))
     int32 MaxHitCount = 1;
+
+#pragma endregion
+
+#pragma region Collision
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Projectile|Collision", meta = (ClampMin = "0.1", ExposeOnSpawn = "true"))
+    float CollisionWidthMultiplier = 1.f;
 
 #pragma endregion
 

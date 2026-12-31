@@ -45,6 +45,35 @@ AWooSaProjectileBase::AWooSaProjectileBase()
 	FlightEffect->SetupAttachment(CollisionBox);
 }
 
+void AWooSaProjectileBase::OnConstruction(const FTransform& Transform)
+{
+    Super::OnConstruction(Transform);
+
+    if (!CollisionBox)
+    {
+        return;
+    }
+
+    const AWooSaProjectileBase* DefaultProjectile = GetClass()->GetDefaultObject<AWooSaProjectileBase>();
+
+    if (!DefaultProjectile || !DefaultProjectile->CollisionBox)
+    {
+        return;
+    }
+
+    FVector BoxExtent = DefaultProjectile->CollisionBox->GetUnscaledBoxExtent();
+    const float WidthMultiplier = FMath::Max(CollisionWidthMultiplier, 0.1f);
+    BoxExtent.Y *= WidthMultiplier;
+    CollisionBox->SetBoxExtent(BoxExtent, true);
+
+    if (FlightEffect && DefaultProjectile->FlightEffect)
+    {
+        FVector EffectScale = DefaultProjectile->FlightEffect->GetRelativeScale3D();
+        EffectScale.Y *= WidthMultiplier;
+        FlightEffect->SetRelativeScale3D(EffectScale);
+    }
+}
+
 void AWooSaProjectileBase::BeginPlay()
 {
     Super::BeginPlay();
