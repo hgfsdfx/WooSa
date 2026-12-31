@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Engine/GameInstance.h"
 #include "WooSaTypes/WooSaStructTypes.h"
+#include "WooSaTypes/WooSaItemTypes.h"
 #include "WooSaGameInstance.generated.h"
 
 class UDataTable;
@@ -11,6 +12,7 @@ class AWooSaCharacter;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerProgressChanged, FWooSaPlayerProgressData, ProgressData);
 DECLARE_MULTICAST_DELEGATE_FourParams(FOnKillRewardReceived, int32, int32, float, float);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnInventoryChanged);
 
 UCLASS()
 class WOOSA_API UWooSaGameInstance : public UGameInstance
@@ -69,6 +71,45 @@ public:
 
     void ApplyAllStatUpgrades(AWooSaCharacter* TargetCharacter) const;
 
+    UPROPERTY(BlueprintAssignable, Category = "WooSa|Inventory")
+    FOnInventoryChanged OnInventoryChanged;
+
+    UFUNCTION(BlueprintCallable, Category = "WooSa|Inventory")
+    bool AddItem(FName ItemID, int32 Amount = 1);
+
+    UFUNCTION(BlueprintCallable, Category = "WooSa|Inventory")
+    bool RemoveItem(FName ItemID, int32 Amount = 1);
+
+    UFUNCTION(BlueprintPure, Category = "WooSa|Inventory")
+    int32 GetItemCount(FName ItemID) const;
+
+    UFUNCTION(BlueprintPure, Category = "WooSa|Inventory")
+    TArray<FWooSaInventorySlot> GetInventorySlots() const
+    {
+        return InventorySlots;
+    }
+
+    UFUNCTION(BlueprintPure, Category = "WooSa|Inventory")
+    bool GetItemData(FName ItemID, FWooSaItemData& OutData) const;
+
+    UFUNCTION(BlueprintPure, Category = "WooSa|Inventory")
+    int32 GetMaxInventorySlots() const
+    {
+        return MaxInventorySlots;
+    }
+
+    UFUNCTION(BlueprintPure, Category = "WooSa|Inventory")
+    int32 GetUsedInventorySlots() const
+    {
+        return InventorySlots.Num();
+    }
+
+    UFUNCTION(BlueprintPure, Category = "WooSa|Inventory")
+    bool IsInventoryFull() const
+    {
+        return InventorySlots.Num() >= MaxInventorySlots;
+    }
+
 private:
     UPROPERTY(Transient)
     FName LastRestMapName = NAME_None;
@@ -91,10 +132,18 @@ private:
     UPROPERTY()
     TObjectPtr<UCurveTable> StatusCurveTable;
 
+    UPROPERTY(Transient)
+    TArray<FWooSaInventorySlot> InventorySlots;
+
+    UPROPERTY()
+    TObjectPtr<UDataTable> ItemDataTable = nullptr;
+
     bool ApplyStatUpgrade(AWooSaCharacter* TargetCharacter, FName UpgradeID, int32 UpgradeLevel, bool bRestoreToFull) const;
     
     static constexpr int32 MaxPlayerLevel = 35;
     static constexpr int32 MaxGold = 999999;
+    static constexpr int32 MaxInventorySlots = 50;
+    static constexpr int32 MaxItemQuantity = 999;
     static constexpr int32 BaseRequiredExperience = 1000;
     static constexpr int32 ExperienceIncreasePerLevel = 100;
     static constexpr int32 TaoPowerPerLevel = 1;

@@ -20,6 +20,20 @@ UWooSaGameInstance::UWooSaGameInstance()
     {
         StatusCurveTable = StatusTableFinder.Object;
     }
+
+    static ConstructorHelpers::FObjectFinder<UDataTable> ItemTableFinder(TEXT("/Game/PlayerCharacter/Inventory/DT_WooSaItem.DT_WooSaItem"));
+    if (ItemTableFinder.Succeeded())
+    {
+        ItemDataTable = ItemTableFinder.Object;
+
+        UE_LOG(LogTemp, Display,
+            TEXT("[Inventory] Item DataTable Loaded! Item Count: %d"),
+            ItemDataTable->GetRowNames().Num());
+    }
+    else
+    {
+        UE_LOG(LogTemp, Error, TEXT("[Inventory] Failed to load Item DataTable!"));
+    }
 }
 
 void UWooSaGameInstance::SetLastRestPoint(FName InMapName, const FTransform& InTransform)
@@ -451,3 +465,160 @@ void UWooSaGameInstance::NotifyProgressChanged()
 {
     OnPlayerProgressChanged.Broadcast(PlayerProgress);
 }
+
+// ------- 아이템 --------
+bool UWooSaGameInstance::GetItemData(
+    FName ItemID,
+    FWooSaItemData& OutData) const
+{
+    OutData = FWooSaItemData{};
+
+    if (!IsValid(ItemDataTable) || ItemID.IsNone())
+    {
+        return false;
+    }
+
+    const FWooSaItemData* FoundData =
+        ItemDataTable->FindRow<FWooSaItemData>(
+            ItemID,
+            TEXT("GetItemData"),
+            false
+        );
+
+    if (!FoundData)
+    {
+        return false;
+    }
+
+    OutData = *FoundData;
+
+    return true;
+}
+
+int32 UWooSaGameInstance::GetItemCount(FName ItemID) const
+{
+    if (ItemID.IsNone())
+    {
+        return 0;
+    }
+
+    int32 TotalCount = 0;
+
+    for (const FWooSaInventorySlot& Slot : InventorySlots)
+    {
+        if (Slot.ItemID == ItemID)
+        {
+            TotalCount += Slot.Quantity;
+        }
+    }
+
+    return TotalCount;
+}
+
+bool UWooSaGameInstance::AddItem(FName ItemID, int32 Amount)
+{
+    if (ItemID.IsNone() || Amount <= 0)
+    {
+        return false;
+    }
+
+    FWooSaItemData ItemData;
+
+    if (!GetItemData(ItemID, ItemData))
+    {
+        return false;
+    }
+
+    const int32 MaxStack = FMath::Min(
+        ItemData.MaxStack,
+        MaxItemQuantity
+    );
+
+    if (MaxStack <= 0)
+    {
+        return false;
+    }
+
+    FWooSaInventorySlot* ExistingSlot =
+        InventorySlots.FindByPredicate(
+            [ItemID](const FWooSaInventorySlot& Slot)
+            {
+                return Slot.ItemID == ItemID;
+            }
+        );
+
+    if (ExistingSlot)
+    {
+        if (Amount > MaxStack - ExistingSlot->Quantity)
+        {
+            return false;
+        }
+
+        ExistingSlot->Quantity += Amount;
+    }
+    else
+    {
+        if (IsInventoryFull())
+        {
+            return false;
+        }
+
+        if (Amount > MaxStack)
+        {
+            return false;
+        }
+
+        FWooSaInventorySlot& NewSlot =
+            InventorySlots.AddDefaulted_GetRef();
+
+        NewSlot.ItemID = ItemID;
+        NewSlot.Quantity = Amount;
+    }
+
+    OnInventoryChanged.Broadcast();
+
+    return true;
+}
+
+bool UWooSaGameInstance::RemoveItem(FName ItemID, int32 Amount)
+{
+    if (ItemID.IsNone() || Amount <= 0)
+    {
+        return false;
+    }
+
+    if (GetItemCount(ItemID) < Amount)
+    {
+        return false;
+    }
+
+    int32 RemainingAmount = Amount;
+
+    for (int32 Index = InventorySlots.Num() - 1;
+         Index >= 0 && RemainingAmount > 0;
+         --Index)
+    {
+        FWooSaInventorySlot& Slot = InventorySlots[Index];
+
+        if (Slot.ItemID != ItemID)
+        {
+            continue;
+        }
+
+        const int32 RemoveAmount =
+            FMath::Min(Slot.Quantity, RemainingAmount);
+
+        Slot.Quantity -= RemoveAmount;
+        RemainingAmount -= RemoveAmount;
+
+        if (Slot.Quantity <= 0)
+        {
+            InventorySlots.RemoveAt(Index);
+        }
+    }
+
+    OnInventoryChanged.Broadcast();
+
+    return true;
+}
+// --------------------
