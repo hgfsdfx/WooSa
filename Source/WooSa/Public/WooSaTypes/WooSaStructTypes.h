@@ -104,6 +104,9 @@ struct WOOSA_API FWooSaUpgradeData : public FTableRowBase
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Upgrade")
     FText UpgradeName;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Upgrade", meta = (MultiLine = "true"))
+    FText UpgradeDescription;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Upgrade")
     EWooSaUpgradeType UpgradeType = EWooSaUpgradeType::Skill;
 
